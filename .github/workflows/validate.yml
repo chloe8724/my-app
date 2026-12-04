@@ -1,0 +1,22 @@
+name: Validate ZHIYU lessons
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'lesson-packs-08-10.js'
+      - 'lesson-ui-08-10.js'
+      - 'test-zhiyu.cjs'
+      - '.github/workflows/validate.yml'
+  workflow_dispatch:
+jobs:
+  lesson-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install jsdom for smoke test
+        run: npm install --no-save --no-audit --no-fund jsdom@24
+      - name: Run ZHIYU smoke tests
+        run: node test-zhiyu.cjs
