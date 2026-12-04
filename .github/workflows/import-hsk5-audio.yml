@@ -17,7 +17,7 @@ jobs:
       - name: Install archive tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y unar
+          sudo apt-get install -y 7zip
           python -m pip install --quiet gdown
       - name: Download original audio archives from learner's Google Drive
         run: |
@@ -29,8 +29,8 @@ jobs:
       - name: Extract lesson 08–13 audio (2 parts per lesson)
         run: |
           mkdir -p /tmp/hsk5/wb /tmp/hsk5/tb audio/workbook audio/textbook
-          unar -quiet -output-directory /tmp/hsk5/wb /tmp/hsk5/workbook.rar
-          unar -quiet -output-directory /tmp/hsk5/tb /tmp/hsk5/textbook.rar
+          7z x -y /tmp/hsk5/workbook.rar -o/tmp/hsk5/wb
+          7z x -y /tmp/hsk5/textbook.rar -o/tmp/hsk5/tb
           for lesson in 08 09 10 11 12 13; do
             for part in 1 2; do
               filename="${lesson}-${part}.mp3"
