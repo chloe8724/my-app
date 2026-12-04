@@ -65,6 +65,28 @@ function render(tab,append,api){
     });
   }
   function readingIntro(){
+    if(Array.isArray(pack.textbookPassage)&&pack.textbookPassage.length){
+      add("h3","课文 · Bài khóa nguyên văn · Bài "+n);
+      add("p","Bấm “Hiện dịch” ở từng đoạn khi cần. Chỉ nghe phát âm từ vựng; phần bài khóa dành cho người học tự đọc.");
+      pack.textbookPassage.forEach(function(par,i){
+        var block=contentCard("Đoạn "+(i+1));
+        var zh=add("p",par,block);
+        zh.style.cssText="font-size:19px;line-height:2.15;white-space:pre-wrap;margin:12px 0";
+        var meaning=add("p","",block);meaning.style.cssText="color:#506a5a;white-space:pre-wrap";
+        button("Hiện / ẩn dịch đoạn này",function(){meaning.textContent=meaning.textContent?"":pack.textbookTranslations[i]||"Chưa có bản dịch"},block);
+      });
+      if(pack.scienceTerms){
+        var terms=contentCard("科学名词 · Thuật ngữ khoa học");
+        pack.scienceTerms.forEach(function(w){
+          var p=add("p",w.zh+" · "+w.py+" · "+w.vi,terms);
+          button("🔊",function(){api.voice(w.zh,"zh-CN")},p);
+        });
+      }
+      button("🎧 Nghe và viết chính tả",function(){api.page("audio")});
+      button("📚 Làm sách bài tập",function(){api.page("workbook")});
+      return;
+    }
+
     add("h3","课文 · Nội dung bài khóa");
     pack.summary.forEach(function(section){
       var card=contentCard(section[0]);
@@ -118,6 +140,35 @@ function render(tab,append,api){
     add("p","Đáp án 1–14 được đối chiếu từ sách đáp án. Audio sách bài tập không được tải lên GitHub; hãy chọn file MP3/M4A từ thiết bị và dùng nút tua để nghe lại.");
   }
   function readingPractice(){
+    if(Array.isArray(pack.officialReading)&&pack.officialReading.length){
+      add("h3","阅读 · Đọc hiểu sách bài tập gốc (15–28)");
+      add("p","Làm từng câu trước khi kiểm tra. Khi trả lời sai, hệ thống tô vàng ngay đoạn chứa từ khóa, chỉ dịch đoạn liên quan và giải thích đáp án.");
+      pack.officialReading.forEach(function(group,g){
+        var block=contentCard("Đoạn đọc "+(g+1));
+        var passage=add("p",group.passage,block);
+        passage.style.cssText="white-space:pre-wrap;line-height:2.15;font-size:19px;background:#eef4ed;padding:18px;border-radius:12px;margin:12px 0";
+        group.qs.forEach(function(q){
+          var key=pack.readingKeys[q.n-15];
+          choice("R"+q.n,q.question,q.options,key,function(feedback,correct){
+            passage.replaceChildren();
+            var offset=group.passage.indexOf(q.keyword);
+            if(!correct&&offset>=0){
+              passage.append(document.createTextNode(group.passage.slice(0,offset)));
+              var mark=add("mark",q.keyword,passage);
+              mark.style.cssText="background:#ffe49a;color:#382c1d;font-weight:700";
+              passage.append(document.createTextNode(group.passage.slice(offset+q.keyword.length)));
+            }else passage.textContent=group.passage;
+            if(!correct){
+              add("p","🔎 关键词 · "+q.keyword,feedback);
+              add("p","Dịch đoạn: "+q.translation,feedback);
+              add("p","Giải thích: "+q.explanation,feedback);
+            }
+          },block);
+        });
+      });
+      return;
+    }
+
     if(n===8&&pack.officialReadingInfo){
       var original=contentCard("📘 Đối chiếu sách bài tập gốc · Câu 15–28");
       add("p","Đáp án bên dưới lấy từ sách đáp án chính thức. Các đoạn định vị chỉ tóm ý của bài đọc, không phải bài đọc nguyên văn.",original);
