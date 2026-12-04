@@ -1,0 +1,210 @@
+/* ZHIYU · Bài 8–10: modules tương tác, nguồn giáo trình và bài tập; luyện đọc bổ trợ tự biên soạn. */
+(function(){
+"use strict";
+function render(tab,append,api){
+  var n=api.activeLesson,pack=window.ZHIYU_PACKS&&window.ZHIYU_PACKS[n];
+  if(!pack){return}
+  var root=api.id("l2body");
+  var heading=document.querySelector('[data-view="lesson2"] h2');
+  if(heading)heading.textContent="Bài "+n+" · "+pack.title;
+  if(!append){root.replaceChildren();root.classList.toggle("lesson-home",tab==="home")}
+  function add(tag,txt,parent){var e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;(parent||root).appendChild(e);return e}
+  function button(txt,fn,parent){var b=add("button",txt,parent);b.className="btn secondary";b.type="button";b.onclick=fn;return b}
+  var storageKey="zhiyuLesson"+n;
+  var answers=api.localGet(storageKey,{});
+  function save(){api.localPut(storageKey,answers)}
+  function contentCard(label){var e=add("div");e.className="wbQuestion";if(label)add("h3",label,e);return e}
+  function choice(nq,question,opts,key,explain,parent){
+    var card=add("div","",parent);card.className="wbQuestion";
+    add("strong","Câu "+nq+" · "+question,card);
+    var group=add("div","",card);group.className="wbChoices";
+    var feedback=add("div","",card);feedback.setAttribute("aria-live","polite");
+    opts.forEach(function(opt,i){
+      var letter="ABCD"[i];
+      var b=button(letter+". "+opt,function(){
+        answers[nq]=letter;save();
+        Array.from(group.querySelectorAll("button")).forEach(function(el){el.classList.toggle("selected",el===b)});
+        feedback.replaceChildren();
+      },group);
+      b.classList.toggle("selected",answers[nq]===letter);
+    });
+    button("Kiểm tra",function(){
+      feedback.replaceChildren();
+      if(!answers[nq]){add("p","Chọn A, B, C hoặc D trước.",feedback);return}
+      var correct=answers[nq]===key;
+      var p=add("strong",correct?"✓ Chính xác":"✗ Đáp án: "+key+". "+opts["ABCD".indexOf(key)],feedback);
+      p.style.color=correct?"#396d50":"#a34737";
+      if(typeof explain==="function")explain(feedback,correct);
+    },card);
+    return card;
+  }
+  function lessonButtons(){
+    add("p","Chọn nội dung học theo thứ tự:");
+    var grid=add("div","");grid.className="dashgrid";
+    [["🀄 Từ vựng","vocab"],["📝 Ngữ pháp","grammar"],["📖 Đọc hiểu","reading"],["🎧 Nghe – viết","audio"],["✍️ Luyện tập","practice"],["📚 Sách bài tập","workbook"],["🃏 Ôn tập & kiểm tra","review"]].forEach(function(x){
+      button(x[0],function(){api.page(x[1])},grid);
+    });
+    add("p","Dữ liệu bài "+n+" được lưu độc lập trên trình duyệt. Bài khóa phía dưới là tóm tắt, không phải nguyên văn giáo trình.");
+  }
+  function grammar(){
+    add("h3","语法 · Ngữ pháp Bài "+n);
+    pack.grammar.forEach(function(g){
+      var c=contentCard(g[0]);
+      add("p",g[1],c);
+      var zh=add("p",g[2],c);zh.style.fontSize="19px";
+      button("🔊 Nghe ví dụ",function(){api.voice(g[2],"zh-CN")},c);
+    });
+    add("h3","Luyện tập vận dụng");
+    var items=pack.grammar.map(function(g,i){
+      return {sentence:g[2],answer:g[0],i:i};
+    });
+    items.forEach(function(it,i){
+      var card=contentCard("Ví dụ "+(i+1));
+      add("p",it.sentence,card);
+      button("Hiện giải thích",function(){add("p",pack.grammar[i][1],card)},card);
+    });
+  }
+  function readingIntro(){
+    add("h3","课文 · Nội dung bài khóa");
+    pack.summary.forEach(function(section){
+      var card=contentCard(section[0]);
+      add("p",section[1],card);
+    });
+    add("p","Ghi chú: phần này là tóm tắt biên soạn bằng tiếng Việt, không phải bản chép nguyên văn từ giáo trình.");
+    button("Đi đến nghe – viết chính tả",function(){api.page("audio")});
+    button("Đọc hiểu có chữa bài",function(){api.page("workbook")});
+  }
+  function listen(){
+    add("h3","听力 · Nghe trắc nghiệm (14 câu)");
+    add("p","Chọn audio sách bài tập Bài "+n+" từ thiết bị. Trình phát lưu file trong trình duyệt khi được hỗ trợ; không cần đặt mốc thời gian.");
+    var player=add("audio");player.controls=true;player.preload="metadata";player.style.width="100%";
+    var status=add("p","Chưa chọn audio sách bài tập.");status.className="muted";
+    var input=add("input");input.type="file";input.accept="audio/*,.mp3,.m4a,.wav";input.style.display="block";
+    var currentUrl=null;
+    function playFile(file){
+      if(currentUrl)URL.revokeObjectURL(currentUrl);
+      currentUrl=URL.createObjectURL(file);player.src=currentUrl;status.textContent="Audio: "+file.name;
+    }
+    input.onchange=async function(){
+      var file=input.files&&input.files[0];if(!file)return;
+      playFile(file);
+      try{
+        var db=await api.dbOpen();
+        var t=db.transaction("audio","readwrite");
+        t.objectStore("audio").put(file,"zhiyu-workbook-"+n);
+      }catch(e){status.textContent+=" · Lưu không thành công, vẫn nghe được trong phiên này."}
+    };
+    api.dbOpen().then(function(db){
+      var tx=db.transaction("audio","readonly");
+      var req=tx.objectStore("audio").get("zhiyu-workbook-"+n);
+      req.onsuccess=function(){if(req.result&&!input.files.length)playFile(req.result)};
+    }).catch(function(){});
+    var controls=add("div");controls.className="actions";
+    button("↶ Lùi 5 giây",function(){player.currentTime=Math.max(0,player.currentTime-5)},controls);
+    button("⟲ Nghe lại",function(){if(player.src){player.currentTime=0;player.play().catch(function(){})}},controls);
+    var speed=add("select","",controls);
+    [["0.75×",0.75],["1×",1],["1.25×",1.25]].forEach(function(x){var o=add("option",x[0],speed);o.value=x[1]});
+    speed.value="1";speed.onchange=function(){player.playbackRate=Number(speed.value)};
+    pack.listeningOptions.forEach(function(options,i){
+      choice(i+1,"Nghe audio, chọn đáp án phù hợp.",options,pack.listeningKeys[i],function(f,ok){
+        if(!ok)add("p","Bạn có thể nghe lại đoạn tương ứng và chú ý những từ khóa trong hội thoại.",f);
+      });
+    });
+    add("p","Đáp án 1–14 được tham chiếu từ sách đáp án; các lựa chọn được nhập lại để luyện tập, không phát audio trực tiếp từ GitHub.");
+  }
+  function readingPractice(){
+    add("h3","阅读 · Luyện đọc hiểu có giải thích (14 câu)");
+    add("p","Đây là 14 đoạn luyện đọc NGẮN tự biên soạn cho Bài "+n+", không phải nguyên văn 14 câu hỏi của sách bài tập. Đáp án chấm theo các câu luyện tập này.");
+    pack.readingPractice.forEach(function(item,i){
+      var block=contentCard("阅读 "+(i+15));
+      var paragraph=add("p",item.passage,block);
+      paragraph.style.cssText="font-size:19px;line-height:2;padding:14px;border-radius:12px;background:#eff4ed;white-space:pre-wrap";
+      choice("R"+(i+15),item.question,item.options,item.answer,function(feedback,correct){
+        var pos=item.passage.indexOf(item.keyword);
+        paragraph.replaceChildren();
+        if(!correct&&pos>=0){
+          paragraph.append(document.createTextNode(item.passage.slice(0,pos)));
+          var mark=add("mark",item.keyword,paragraph);
+          mark.style.background="#ffe49a";
+          paragraph.append(document.createTextNode(item.passage.slice(pos+item.keyword.length)));
+        }else{paragraph.textContent=item.passage}
+        if(!correct){
+          add("p","Từ khóa: "+item.keyword,feedback);
+          add("p","Dịch ý: "+item.translation,feedback);
+          add("p","Giải thích: "+item.explanation,feedback);
+        }
+      },block);
+    });
+  }
+  function writing(){
+    add("h3","书写 · Sắp xếp câu kéo thả (29–31)");
+    add("p","Kéo từng cụm vào ô hoặc nhấn vào cụm theo thứ tự. Nhấn lại cụm đã chọn để bỏ ra.");
+    var chunks=pack.writingChunks||[];
+    chunks.forEach(function(parts,i){
+      var index=29+i,card=contentCard("Câu "+index);
+      var bank=add("div","",card),target=add("div","",card);
+      bank.className="actions";target.className="actions";
+      target.style.cssText="min-height:60px;padding:12px;margin:10px 0;border:2px dashed #a1b9a4;border-radius:12px";
+      var chosen=Array.isArray(answers[index])?answers[index].slice():[];
+      var feedback=add("p","",card);
+      function draw(){
+        bank.replaceChildren();target.replaceChildren();
+        parts.forEach(function(w,j){
+          if(!chosen.includes(j)){
+            var b=button(w,function(){chosen.push(j);draw()},bank);
+            b.draggable=true;
+            b.ondragstart=function(e){e.dataTransfer.setData("text/plain",String(j))};
+          }
+        });
+        chosen.forEach(function(j){
+          button(parts[j],function(){chosen=chosen.filter(function(x){return x!==j});draw()},target);
+        });
+        answers[index]=chosen.slice();save();
+      }
+      target.ondragover=function(e){e.preventDefault()};
+      target.ondrop=function(e){
+        e.preventDefault();
+        var j=Number(e.dataTransfer.getData("text/plain"));
+        if(Number.isInteger(j)&&j>=0&&j<parts.length&&!chosen.includes(j)){chosen.push(j);draw()}
+      };
+      draw();
+      button("Kiểm tra",function(){
+        var answer=chosen.map(function(j){return parts[j]}).join("").replace(/[。！？，、\s]/g,"");
+        var ref=pack.writing[i].replace(/[。！？，、\s]/g,"");
+        feedback.textContent=answer===ref?"✓ Đúng":"Đáp án tham chiếu: "+pack.writing[i];
+      },card);
+    });
+    add("h3","Viết đoạn văn · khoảng 80 chữ");
+    add("p","Gợi ý từ bắt buộc: "+pack.writingTopic);
+    var area=add("textarea");area.rows=7;area.style.cssText="width:100%;font-size:18px;line-height:1.8";
+    area.placeholder="请用汉字写一段话……";area.value=answers[32]||"";
+    var count=add("p");count.className="muted";
+    area.oninput=function(){
+      answers[32]=area.value;save();
+      count.textContent=(area.value.match(/[\u3400-\u9fff]/g)||[]).length+" chữ Hán / khoảng 80";
+    };area.oninput();
+  }
+  function review(){
+    add("h3","Ôn từ vựng bằng flashcard");
+    var arr=pack.words.filter(function(w){return !w.extra});var i=0;
+    var c=contentCard(),h=add("h2","",c),meaning=add("p","",c),example=add("p","",c);
+    function refresh(){h.textContent=arr[i].zh;meaning.textContent="";example.textContent="";}refresh();
+    button("🔊 Nghe",function(){api.voice(arr[i].zh,"zh-CN")},c);
+    button("Hiện nghĩa",function(){meaning.textContent=arr[i].py+" · "+arr[i].vi;example.textContent=arr[i].ex?arr[i].ex+" — "+arr[i].exvi:""},c);
+    button("Tiếp theo",function(){i=(i+1)%arr.length;refresh()},c);
+    var known=api.localGet("zhiyuKnown"+n,[]);
+    button("✓ Đã thuộc",function(){if(!known.includes(arr[i].zh)){known.push(arr[i].zh);api.localPut("zhiyuKnown"+n,known)}i=(i+1)%arr.length;refresh()},c);
+    add("p","Tiến độ được lưu theo từng bài trên trình duyệt.");
+  }
+  if(tab==="home")lessonButtons();
+  else if(tab==="g")grammar();
+  else if(tab==="r")readingIntro();
+  else if(tab==="l")listen();
+  else if(tab==="d")readingPractice();
+  else if(tab==="w")writing();
+  else if(tab==="review")review();
+  else if(tab==="all"){listen();readingPractice();writing()}
+  else lessonButtons();
+}
+window.ZHIYU_renderLesson=render;
+})();
