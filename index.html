@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#355d4b">
+<title>ZHIYU AI · 知语 — Lớp học tiếng Trung</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+:root{font-family:'Be Vietnam Pro','Noto Sans SC',sans-serif;color:#22372e;background:#f6f7f2;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #edbc64;outline-offset:2px}
+.app{display:grid;grid-template-columns:255px minmax(0,1fr);min-height:100vh}
+aside{background:#e9eee8;padding:27px 18px;border-right:1px solid #d4dfd7}
+.logo{font-size:22px;font-weight:800;color:#355d4b;letter-spacing:.01em}.logo small{display:block;font-size:11px;letter-spacing:.17em;margin-top:4px}
+.nav{display:grid;gap:7px;margin-top:30px}.nav button{text-align:left;padding:13px;border:0;border-radius:13px;background:transparent;color:#456456;font-size:13px}
+.nav button.active,.nav button:hover{background:#d3e4d7;color:#284b39;font-weight:700}
+main{padding:30px;max-width:1370px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px}.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:800;color:#72927c;text-transform:uppercase}
+h1{margin:8px 0 11px;font-size:clamp(27px,3.5vw,43px);line-height:1.3}h2{font-size:18px;margin:0 0 15px}h3{margin:0 0 9px}.muted{color:#75877a;font-size:13px;line-height:1.9}.pill{background:#e1efe4;color:#3f6a50;border-radius:30px;padding:9px 14px;font-size:12px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:26px 0}
+.card{background:white;border:1px solid #e5eae3;border-radius:20px;padding:20px;box-shadow:0 10px 28px #26473306}
+.stat strong{display:block;font-size:27px;margin-top:10px;color:#355e4b}
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:20px}
+.board{background:#fff;min-height:405px;border:1px solid #e4ebe4;border-radius:23px;overflow:hidden}
+.boardhead{padding:16px 22px;background:#e6efe7;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.boardbody{padding:29px;min-height:285px}.chinese{font-family:'Noto Sans SC',sans-serif;font-size:35px;color:#315942;line-height:1.55}.pinyin{font-size:14px;color:#97a79a;margin-top:7px}
+.translation{line-height:2;color:#4a6554;font-size:15px}.speaker{display:flex;gap:12px;align-items:center}.avatar{display:grid;place-items:center;background:#deecdf;border-radius:19px;width:60px;height:60px;font-size:32px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.btn{border:0;border-radius:12px;padding:12px 16px;background:#365f4b;color:white;font-size:12px;font-weight:700}
+.btn:hover{filter:brightness(.95)}.secondary{background:#e9efe8;color:#355d4b}.outline{border:1px solid #c7d9cb;background:#fff;color:#355d4b}
+.progress{height:9px;background:#e5ece5;border-radius:9px;overflow:hidden}.bar{height:100%;width:0;background:#609b75;transition:width .3s}
+.wordgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.word{border:1px solid #e2e9e3;border-radius:13px;background:#fff;text-align:left;padding:15px;color:#2a4533}.word strong{font-family:'Noto Sans SC';display:block;font-size:23px}.word small{display:block;color:#7d9484;margin-top:5px}
+.word.selected{background:#e6f1e8;border-color:#6fa184}
+.lessonlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lesson{padding:15px;border:1px solid #e3eae3;border-radius:14px;background:#fff;text-align:left}.lesson.current{border-color:#75a283;background:#edf5ef}.lesson span{color:#79917e;font-size:10px}
+.hide{display:none!important}.quizchoice{display:block;width:100%;border:1px solid #dfe8df;border-radius:10px;background:#fff;text-align:left;padding:13px;margin:9px 0}.quizchoice:hover{background:#f3f8f3}
+.notice{padding:12px 15px;border-radius:12px;background:#f1f6e9;font-size:13px;line-height:1.8}
+textarea{width:100%;border:1px solid #d7e3d8;border-radius:10px;padding:12px;min-height:85px;resize:vertical}
+input[type=file]{max-width:100%;font-size:12px}footer{margin:25px 0;color:#859689;font-size:11px;line-height:1.8}
+@media(max-width:1080px){.stage{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:740px){.app{grid-template-columns:1fr}aside{padding:12px;position:static}.nav{display:flex;overflow:auto;gap:5px;margin-top:12px}.nav button{white-space:nowrap;padding:9px;font-size:11px}main{padding:18px}.cards{gap:8px}.card{padding:14px}.lessonlist{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.lessonlist{grid-template-columns:1fr}.chinese{font-size:29px}.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside><div class="logo">知语 · ZHIYU <small>PERSONAL CHINESE TUTOR</small></div>
+<div class="nav" id="nav">
+<button data-page="classroom" class="active">🎓 Lớp học AI</button>
+<button data-page="library">📚 Thư viện & 18 bài</button>
+<button data-page="vocab">🀄 Từ vựng</button>
+<button data-page="practice">✍️ Luyện tập</button>
+<button data-page="audio">🎧 Nghe và nói</button>
+<button data-page="progress">📊 Tiến độ</button>
+</div><p class="muted" style="margin-top:35px">HSK5 Thượng · Bản học thử</p>
+</aside>
+<main>
+<div class="top"><div><div class="eyebrow">WELCOME TO YOUR CLASSROOM</div><h1>你好, hôm nay mình học gì?</h1><div class="muted">Bắt đầu với Bài 1 · 爱的细节 — Những điều nhỏ nhặt trong tình yêu</div></div><span class="pill">🌿 HSK 5 · Thượng</span></div>
+<div class="cards">
+<div class="card stat"><span class="muted">Số bài trong sách</span><strong>18</strong></div>
+<div class="card stat"><span class="muted">Bài đang học</span><strong id="currentLessonStat">01</strong></div>
+<div class="card stat"><span class="muted">Từ đã đánh dấu nhớ</span><strong id="knownStat">0</strong></div>
+<div class="card stat"><span class="muted">Câu trả lời đúng</span><strong id="scoreStat">0</strong></div>
+</div>
+<section data-view="classroom">
+<div class="stage">
+<div class="board"><div class="boardhead"><strong>📖 BẢNG GIẢNG BÀI · BÀI 01</strong><span id="slideCount">1 / 7</span></div>
+<div class="boardbody"><div class="eyebrow" id="slideKind">KHỞI ĐỘNG</div><div class="chinese" id="slideZh">爱的细节</div><div class="pinyin" id="slidePy">Ài de xìjié</div><p class="translation" id="slideVi"></p><p class="muted" id="slideSource"></p></div>
+<div style="padding:0 22px 22px"><div class="progress"><div class="bar" id="lessonBar"></div></div>
+<div class="actions">
+<button class="btn secondary" id="prevSlide">← Trước</button><button class="btn" id="speakSlide">🔊 Nghe cô giảng</button><button class="btn outline" id="stopSpeak">■ Dừng</button><button class="btn secondary" id="nextSlide">Tiếp →</button>
+</div><label class="muted">Tốc độ giọng đọc <select id="rate"><option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option></select></label></div></div>
+<div class="card"><div class="speaker"><div class="avatar" aria-hidden="true">👩🏻‍🏫</div><div><h3>林老师 · Giáo viên</h3><div class="muted">Lời giảng theo kịch bản · không phải chatbot AI</div></div></div>
+<p class="translation" id="teacherSpeech"></p>
+<div class="notice"><strong>Ghi chú về bài học</strong><p style="margin:5px 0">Bài giảng mở đầu này được biên soạn để minh họa cách học tương tác. Chưa phải bản chuyển đầy đủ sách hoặc toàn bộ 36 từ của Bài 1.</p></div>
+<h3 style="margin-top:20px">Hỏi giáo viên</h3><p class="muted">Chế độ hỏi đáp AI tự do chưa kết nối API. Bạn vẫn có thể nghe kịch bản, luyện từ và làm bài.</p>
+<textarea disabled placeholder="Cần cấu hình AI backend để hỏi tự do..."></textarea>
+</div></div></section>
+<section data-view="library" class="hide"><div class="card"><h2>Thư viện giáo trình</h2><p class="muted">Giáo trình chuẩn HSK5 Thượng có 18 bài. Nội dung được hiển thị theo mục lục; chỉ Bài 1 có hoạt động học minh họa. Không đưa sách scan có bản quyền lên GitHub công khai.</p><div class="lessonlist" id="lessonList"></div></div></section>
+<section data-view="vocab" class="hide"><div class="card"><h2>Từ vựng Bài 1 · thẻ minh họa</h2><p class="muted">Chọn một từ để nghe, xem nghĩa và lưu trạng thái đã thuộc. Đây chưa phải toàn bộ danh sách từ của bài.</p><div class="wordgrid" id="words"></div><div class="card" style="margin-top:16px;background:#f6faf5"><div id="wordDetail" class="translation">Chọn một từ ở trên để bắt đầu.</div><div class="actions"><button class="btn" id="sayWord">🔊 Phát âm</button><button class="btn secondary" id="markKnown">✓ Đã thuộc</button></div></div></div></section>
+<section data-view="practice" class="hide"><div class="card"><h2>Luyện tập bổ sung Bài 1</h2><p class="muted">Các câu dưới đây là bài tập <b>tự biên soạn</b> theo chủ đề và từ vựng Bài 1, không sao chép từ sách bài tập. Sách bài tập gốc Bài 1: trang in 8–14.</p><div id="quizArea"></div><button class="btn secondary" id="resetQuiz">↻ Làm lại</button></div></section>
+<section data-view="audio" class="hide"><div class="stage"><div class="card"><h2>🎧 Thư viện nghe cá nhân</h2><p class="muted">Chọn file MP3/M4A/WAV của bạn. File được lưu vào IndexedDB trên thiết bị đang dùng, không tải lên GitHub.</p><input type="file" accept="audio/*" id="audioFile"><div style="margin:14px 0"><audio id="audioPlayer" controls style="width:100%"></audio></div><div id="audioStatus" class="muted">Chưa gắn audio.</div></div><div class="card"><h2>🎙️ Luyện nói</h2><p class="muted">Micro và nhận dạng tiếng Trung phụ thuộc trình duyệt và quyền truy cập. Chức năng này không chấm chính xác thanh điệu.</p><button class="btn" id="startMic">🎙️ Bắt đầu nhận dạng</button><p id="micStatus" class="translation">Chưa bắt đầu.</p><button class="btn secondary" id="sayExample">🔊 Nghe câu mẫu</button><p class="chinese" style="font-size:22px">细节很重要。</p></div></div></section>
+<section data-view="progress" class="hide"><div class="card"><h2>Tiến độ của bạn</h2><p class="muted">Tiến độ được lưu trên chính trình duyệt này. Xóa dữ liệu trình duyệt có thể làm mất tiến độ; hãy xuất bản sao.</p><div id="progressInfo" class="translation"></div><div class="actions"><button class="btn" id="exportData">⬇ Xuất tiến độ JSON</button><label class="btn secondary">⬆ Nhập tiến độ<input id="importData" type="file" accept=".json,application/json" class="hide"></label><button class="btn outline" id="resetData">Xóa tiến độ</button></div><p class="notice">Đối với giáo trình và audio riêng, hãy giữ bản gốc trên Google Drive. Tính năng nhập PDF và OCR tự động sẽ được phát triển ở phiên bản sau.</p></div></section>
+<footer>© ZHIYU AI · Bản MVP 0.1. Tài liệu tham chiếu: Giáo trình chuẩn HSK5 Thượng, Bài 1 (trang in 14–20); Sách bài tập HSK5 Thượng, Bài 1 (trang in 8–14). Không bao gồm bản sao nguyên sách hay audio có bản quyền.</footer>
+</main></div>
+<script>
+(function(){
+'use strict';
+var LESSONS=['爱的细节','留串钥匙给父母','人生有选择，一切可改变。','子路背米','济南的泉水','除夕的由来','成语故事两则','“朝三暮四”的古今义','别样鲁迅','争论的奇迹','闹钟的危害','海外用户玩儿微信','铜铸生活的“底座”','北京的四合院','纸上谈兵','体重与节食','在最美好的时刻离开','抽象艺术美不美？'];
+var WORDS=[
+{zh:'细节',py:'xìjié',vi:'chi tiết',ex:'生活中的细节很重要。',exvi:'Những chi tiết trong cuộc sống rất quan trọng.'},
+{zh:'包含',py:'bāohán',vi:'bao gồm, chứa đựng',ex:'这句话包含很多意思。',exvi:'Câu này chứa đựng nhiều ý nghĩa.'},
+{zh:'如何',py:'rúhé',vi:'như thế nào, làm sao',ex:'我们应该如何学习汉语？',exvi:'Chúng ta nên học tiếng Trung như thế nào?'},
+{zh:'彼此',py:'bǐcǐ',vi:'lẫn nhau, đôi bên',ex:'朋友应该彼此帮助。',exvi:'Bạn bè nên giúp đỡ lẫn nhau.'},
+{zh:'平淡',py:'píngdàn',vi:'bình dị, bình lặng',ex:'平淡的生活也很美好。',exvi:'Cuộc sống bình dị cũng rất tươi đẹp.'},
+{zh:'浪漫',py:'làngmàn',vi:'lãng mạn',ex:'这是一件很浪漫的事。',exvi:'Đây là một chuyện rất lãng mạn.'},
+{zh:'糟糕',py:'zāogāo',vi:'tồi tệ, gay go',ex:'今天的天气很糟糕。',exvi:'Thời tiết hôm nay thật tệ.'},
+{zh:'居然',py:'jūrán',vi:'không ngờ, vậy mà',ex:'他居然记得我的生日。',exvi:'Không ngờ anh ấy vẫn nhớ sinh nhật tôi.'}
+];
+var SLIDES=[
+{type:'KHỞI ĐỘNG',zh:'爱的细节',py:'Ài de xìjié',vi:'Chủ đề hôm nay: những điều nhỏ nhặt trong tình yêu. Những hành động nhỏ có thể mang nhiều ý nghĩa.',speech:'Chào em! Hôm nay chúng ta bắt đầu Bài 1 của giáo trình HSK5 Thượng. Chủ đề là những chi tiết nhỏ trong tình yêu. Trước tiên, hãy nghĩ xem điều gì khiến một mối quan hệ trở nên bền chặt.',source:'Giáo trình: trang in 14'},
+{type:'TỪ VỰNG',zh:'细节',py:'xìjié',vi:'细节 là danh từ, nghĩa là chi tiết. Ví dụ: 注意细节 — chú ý đến chi tiết.',speech:'Từ đầu tiên là',cn:'细节。',after:'Từ này nghĩa là chi tiết. Em hãy thử đọc lại, sau đó đặt một câu có từ này.',source:'Giáo trình: trang in 14'},
+{type:'TỪ VỰNG',zh:'彼此',py:'bǐcǐ',vi:'彼此 = lẫn nhau. 彼此帮助 = giúp đỡ lẫn nhau.',speech:'Tiếp theo chúng ta học một từ rất hữu ích:',cn:'彼此。',after:'Từ này có nghĩa là lẫn nhau. Ví dụ bạn bè giúp đỡ lẫn nhau. Em hãy tưởng tượng một tình huống có thể sử dụng từ này.',source:'Giáo trình: trang in 14'},
+{type:'NGỮ PHÁP',zh:'如何',py:'rúhé',vi:'如何 dùng để hỏi cách thức: 如何学习汉语？ — Học tiếng Trung như thế nào?',speech:'Bây giờ đến phần ngữ pháp. Từ',cn:'如何',after:'được dùng để hỏi như thế nào. Nó thường xuất hiện trong văn viết hoặc cách nói trang trọng hơn. Em thử đặt câu hỏi về cách học ngoại ngữ nhé.',source:'Giáo trình: trang in 16–18'},
+{type:'NGỮ PHÁP',zh:'居然',py:'jūrán',vi:'居然 dùng khi một điều xảy ra ngoài dự đoán. 他居然来了。 — Không ngờ anh ấy lại đến.',speech:'Một điểm cần lưu ý là',cn:'居然。',after:'Từ này thể hiện điều bất ngờ, nằm ngoài mong đợi. Em hãy nghĩ một điều làm mình ngạc nhiên và thử diễn đạt bằng tiếng Trung.',source:'Giáo trình: trang in 16–18'},
+{type:'THỰC HÀNH',zh:'生活中的细节',py:'shēnghuó zhōng de xìjié',vi:'Hãy nói hoặc viết một câu có từ 细节 hoặc 彼此. Sau đó chuyển sang mục Luyện tập.',speech:'Chúng ta vừa học những từ vựng và ngữ pháp đầu tiên. Em hãy tự tạo một câu ngắn bằng tiếng Trung, rồi chuyển sang phần luyện tập để củng cố nhé.',source:'Bài tập bổ sung tự biên soạn'},
+{type:'TỔNG KẾT',zh:'今天学得怎么样？',py:'Jīntiān xué de zěnmeyàng?',vi:'Ôn lại từ vựng, luyện nghe và làm bài tập. Đây là phần mẫu của Bài 1, không phải toàn bộ bài học.',speech:'Buổi học mẫu đến đây kết thúc. Em hãy vào mục từ vựng để ôn tập, làm bài luyện tập và thử nói câu tiếng Trung. Chúc em học tốt!',source:'Kết thúc bài giảng mẫu'}
+];
+var QUIZ=[
+{q:'细节 nghĩa là gì?',opts:['Chi tiết','Dũng cảm','Quá khứ','Bữa ăn'],a:0,why:'细节 (xìjié) nghĩa là chi tiết.'},
+{q:'Điền vào câu: 朋友应该____帮助。',opts:['如何','彼此','糟糕','包含'],a:1,why:'彼此帮助 = giúp đỡ lẫn nhau.'},
+{q:'Từ nào diễn tả một việc xảy ra ngoài dự đoán?',opts:['平淡','包含','居然','细节'],a:2,why:'居然 dùng khi sự việc xảy ra bất ngờ.'},
+{q:'如何学习汉语？ có nghĩa là gì?',opts:['Bạn học ở đâu?','Học tiếng Trung như thế nào?','Bạn học lúc nào?','Hôm nay trời đẹp không?'],a:1,why:'如何 dùng để hỏi cách thức, tương đương “như thế nào”.'}
+];
+var key='zhiyu-progress-v1', initial={slide:0,known:[],answers:{},lesson:1};var state;
+try{state=Object.assign({},initial,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){state=Object.assign({},initial)}
+function save(){localStorage.setItem(key,JSON.stringify(state));stats()}
+function id(x){return document.getElementById(x)}
+function stats(){id('knownStat').textContent=state.known.length;id('scoreStat').textContent=Object.keys(state.answers).filter(function(k){return state.answers[k]===QUIZ[+k].a}).length;id('currentLessonStat').textContent=String(state.lesson).padStart(2,'0')}
+function voice(text,lang){if(!('speechSynthesis' in window)){alert('Trình duyệt này chưa hỗ trợ đọc giọng nói.');return}var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=+id('rate').value;var vs=speechSynthesis.getVoices();var found=vs.find(function(v){return v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0])});if(found)u.voice=found;speechSynthesis.speak(u)}
+function sayLesson(s){if(!('speechSynthesis' in window)){alert('Không hỗ trợ Web Speech API.');return}speechSynthesis.cancel();voice(s.speech,'vi-VN');if(s.cn)voice(s.cn,'zh-CN');if(s.after)voice(s.after,'vi-VN')}
+function showSlide(){var s=SLIDES[state.slide];id('slideKind').textContent=s.type;id('slideZh').textContent=s.zh;id('slidePy').textContent=s.py;id('slideVi').textContent=s.vi;id('slideSource').textContent=s.source;id('teacherSpeech').textContent=s.speech+(s.cn?' ['+s.cn+'] ':'')+(s.after||'');id('slideCount').textContent=(state.slide+1)+' / '+SLIDES.length;id('lessonBar').style.width=((state.slide+1)*100/SLIDES.length)+'%';save()}
+function page(p){document.querySelectorAll('[data-view]').forEach(function(x){x.classList.toggle('hide',x.getAttribute('data-view')!==p)});document.querySelectorAll('[data-page]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-page')===p)});if(p==='progress')showProgress()}
+document.querySelectorAll('[data-page]').forEach(function(x){x.addEventListener('click',function(){page(x.getAttribute('data-page'))})});
+id('nextSlide').onclick=function(){state.slide=Math.min(SLIDES.length-1,state.slide+1);showSlide()};
+id('prevSlide').onclick=function(){state.slide=Math.max(0,state.slide-1);showSlide()};
+id('speakSlide').onclick=function(){sayLesson(SLIDES[state.slide])};
+id('stopSpeak').onclick=function(){if('speechSynthesis'in window)speechSynthesis.cancel()};
+var selected=0;
+function displayWords(){id('words').innerHTML='';WORDS.forEach(function(w,i){var b=document.createElement('button');b.className='word'+(selected===i?' selected':'');b.innerHTML='<strong>'+w.zh+'</strong><small>'+w.py+'</small><small>'+(state.known.includes(w.zh)?'✓ Đã thuộc':'Chưa thuộc')+'</small>';b.onclick=function(){selected=i;displayWords()};id('words').appendChild(b)});var w=WORDS[selected];id('wordDetail').innerHTML='<div class="chinese" style="font-size:32px">'+w.zh+'</div><div class="pinyin">'+w.py+'</div><p><b>Nghĩa:</b> '+w.vi+'</p><p>'+w.ex+'</p><p class="muted">'+w.exvi+'</p>'}
+id('sayWord').onclick=function(){speechSynthesis.cancel();voice(WORDS[selected].zh,'zh-CN')};
+id('markKnown').onclick=function(){var w=WORDS[selected].zh;if(!state.known.includes(w))state.known.push(w);else state.known=state.known.filter(function(x){return x!==w});save();displayWords()};
+function renderQuiz(){var wrap=id('quizArea');wrap.innerHTML='';QUIZ.forEach(function(q,i){var box=document.createElement('div');box.style.cssText='border-bottom:1px solid #e9eee9;padding:16px 0';var h=document.createElement('h3');h.textContent=(i+1)+'. '+q.q;box.appendChild(h);q.opts.forEach(function(op,j){var b=document.createElement('button');b.className='quizchoice';b.textContent=String.fromCharCode(65+j)+'. '+op;if(state.answers[i]!==undefined){b.disabled=true;if(j===q.a)b.style.borderColor='#69a77e';if(j===state.answers[i]&&j!==q.a)b.style.background='#fff0ef'}b.onclick=function(){state.answers[i]=j;save();renderQuiz()};box.appendChild(b)});if(state.answers[i]!==undefined){var msg=document.createElement('div');msg.className='notice';msg.textContent=(state.answers[i]===q.a?'✓ Đúng! ':'✗ Chưa đúng. ')+q.why;box.appendChild(msg)}wrap.appendChild(box)})}
+id('resetQuiz').onclick=function(){state.answers={};save();renderQuiz()};
+function showProgress(){id('progressInfo').innerHTML='<p>Bài giảng mẫu: <b>'+Math.round((state.slide+1)/SLIDES.length*100)+'%</b></p><p>Từ mẫu đã nhớ: <b>'+state.known.length+'/'+WORDS.length+'</b></p><p>Bài tập: <b>'+Object.keys(state.answers).length+'/'+QUIZ.length+'</b> câu đã làm.</p><p>Đúng: <b>'+Object.keys(state.answers).filter(function(k){return state.answers[k]===QUIZ[+k].a}).length+'</b> câu.</p>'}
+id('exportData').onclick=function(){var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zhiyu-progress.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)};
+id('importData').onchange=async function(e){var f=e.target.files[0];if(!f)return;try{var d=JSON.parse(await f.text());if(!Array.isArray(d.known)||typeof d.answers!=='object'||typeof d.slide!=='number')throw Error('Sai định dạng');state={slide:Math.max(0,Math.min(SLIDES.length-1,d.slide)),known:d.known.filter(function(x){return WORDS.some(function(w){return w.zh===x})}),answers:d.answers||{},lesson:1};save();showSlide();renderQuiz();displayWords();showProgress();alert('Đã khôi phục dữ liệu!')}catch(ex){alert('Không nhập được: '+ex.message)}};
+id('resetData').onclick=function(){if(confirm('Xóa toàn bộ tiến độ học?')){state=Object.assign({},initial,{known:[],answers:{}});save();showSlide();renderQuiz();displayWords();showProgress()}};
+LESSONS.forEach(function(n,i){var b=document.createElement('button');b.className='lesson'+(i===0?' current':'');b.innerHTML='<span>BÀI '+String(i+1).padStart(2,'0')+'</span><br><strong style="font-family:Noto Sans SC">'+n+'</strong><div class="muted">'+(i===0?'Có bài học mẫu':'Chưa số hóa — xem mục lục')+'</div>';b.onclick=function(){if(i!==0){alert('Bài '+(i+1)+' chưa được số hóa. Phiên bản này chỉ có bài học thử Bài 1.');return}page('classroom')};id('lessonList').appendChild(b)});
+function dbOpen(){return new Promise(function(resolve,reject){var r=indexedDB.open('zhiyu-personal-media',1);r.onupgradeneeded=function(){r.result.createObjectStore('audio')};r.onsuccess=function(){resolve(r.result)};r.onerror=function(){reject(r.error)}})}
+var audioURL=null;
+async function loadAudio(){try{var db=await dbOpen();var t=db.transaction('audio','readonly');var req=t.objectStore('audio').get('lesson-1');req.onsuccess=function(){if(req.result){if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(req.result);id('audioPlayer').src=audioURL;id('audioStatus').textContent='Đã tải audio đã lưu trên thiết bị.'}}}catch(e){id('audioStatus').textContent='Không truy cập được bộ nhớ IndexedDB: '+e.message}}
+id('audioFile').onchange=async function(e){var f=e.target.files[0];if(!f)return;if(!f.type.startsWith('audio/')){alert('Hãy chọn tệp âm thanh.');return}if(f.size>120*1024*1024){alert('File vượt quá 120 MB; hãy chọn file nhỏ hơn.');return}try{var db=await dbOpen();await new Promise(function(res,rej){var tx=db.transaction('audio','readwrite');tx.objectStore('audio').put(f,'lesson-1');tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}});loadAudio();id('audioStatus').textContent='Đã lưu: '+f.name}catch(ex){id('audioStatus').textContent='Không thể lưu: '+ex.message}};
+id('sayExample').onclick=function(){speechSynthesis.cancel();voice('细节很重要。','zh-CN')};
+id('startMic').onclick=function(){var Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){id('micStatus').textContent='Trình duyệt chưa hỗ trợ nhận dạng giọng nói. Hãy thử Chrome.';return}var rec=new Recognition();rec.lang='zh-CN';rec.interimResults=false;id('micStatus').textContent='Đang nghe...';rec.onresult=function(e){id('micStatus').textContent='Bạn nói: '+e.results[0][0].transcript+' (bản nhận diện, không phải điểm phát âm)'};rec.onerror=function(e){id('micStatus').textContent='Lỗi nhận dạng: '+e.error};rec.onend=function(){if(id('micStatus').textContent==='Đang nghe...')id('micStatus').textContent='Đã kết thúc, chưa nhận được lời nói.'};try{rec.start()}catch(e){id('micStatus').textContent=e.message}};
+showSlide();displayWords();renderQuiz();stats();loadAudio();
+})();
+</script>
+</body></html>
