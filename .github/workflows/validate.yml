@@ -19,4 +19,6 @@ jobs:
       - name: Install jsdom for smoke test
         run: npm install --no-save --no-audit --no-fund jsdom@24
       - name: Run ZHIYU smoke tests
-        run: node test-zhiyu.cjs
+        run: |
+          set -o pipefail
+          node test-zhiyu.cjs 2>&1 | tail -c 4500
