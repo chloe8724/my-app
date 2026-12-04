@@ -54,6 +54,14 @@ function render(tab,append,api){
       var zh=add("p",g[2],c);zh.style.fontSize="19px";
       button("🔊 Nghe ví dụ",function(){api.voice(g[2],"zh-CN")},c);
     });
+    if(Array.isArray(pack.grammarPractice)&&pack.grammarPractice.length){
+      add("h3","练习 · Luyện ngữ pháp tương tác");
+      pack.grammarPractice.forEach(function(item,i){
+        choice("G"+(i+1),item.question,item.options,item.answer,function(f,correct){
+          if(!correct)add("p","Giải thích: "+item.explanation,f);
+        });
+      });
+    }
     add("h3","Luyện tập vận dụng");
     var items=pack.grammar.map(function(g,i){
       return {sentence:g[2],answer:g[0],i:i};
