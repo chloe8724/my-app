@@ -20,6 +20,8 @@ jobs:
           node-version: '22'
       - name: Install jsdom for smoke test
         run: npm install --no-save --no-audit --no-fund jsdom@24
+      - name: Install audio inspector
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Probe original MP3 tracks and codecs
         run: |
           for lesson in 02 03; do
