@@ -21,6 +21,13 @@ w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13
 const document=w.document;
 assert.equal(document.querySelectorAll('#lessonList .lesson').length,18);
 for(let n of [2,3]){
+  for(let part of [1,2]){
+    for(let type of ['workbook','textbook']){
+      let path='audio/'+type+'/'+String(n).padStart(2,'0')+'-'+part+'.mp3';
+      assert(fs.existsSync(path),'lesson '+n+' source audio missing: '+path);
+      assert(fs.statSync(path).size>250000,'lesson '+n+' MP3 file too small: '+path);
+    }
+  }
   document.querySelectorAll('#lessonList .lesson')[n-1].click();
   assert.equal(document.getElementById('lessonSwitch').value,String(n),'lesson switch '+n);
   w.page('workbook');
@@ -28,6 +35,11 @@ for(let n of [2,3]){
   assert(listening.length>=31,'lesson '+n+' workbook >=31 interactive questions');
   const q1=[...listening].find(el=>el.querySelector('strong')?.textContent.startsWith('Câu 1 ·'));
   assert(q1,'lesson '+n+' listening question 1 present');
+  const part2button=[...document.querySelectorAll('#l2body button')].find(x=>x.textContent.includes('Phần 2 · Câu 7–14'));
+  assert(part2button,'workbook part 2 available lesson '+n);
+  part2button.click();
+  assert(document.querySelector('#l2body audio').src.includes('/audio/workbook/0'+n+'-2.mp3'),'workbook original playback lesson '+n);
+
   assert(q1.querySelector('strong').textContent.length>15,'lesson '+n+' shows full prompt');
   assert.equal(q1.querySelectorAll('.wbChoices button').length,4,'all A-D options');
   assert([...q1.querySelectorAll('button')].some(b=>b.textContent==='Kiểm tra'),'lesson '+n+' has grading');
@@ -40,6 +52,12 @@ for(let n of [2,3]){
   [...q1.querySelectorAll('button')].find(b=>b.textContent==='Kiểm tra').click();
   assert(q1.textContent.includes(n===2?'Đáp án':'Đáp án'),'lesson '+n+' grades wrong answer');
   assert(document.getElementById('l2body').textContent.includes('Câu 32'),'lesson '+n+' writing 32');
+  w.page('audio');
+  const textbookBtn=[...document.querySelectorAll('#dictTrackControls button')].find(x=>x.textContent.includes('Phần 1'));
+  assert(textbookBtn,'textbook part 1 original audio lesson '+n);
+  textbookBtn.click();
+  assert(document.getElementById('audioPlayer').src.includes('/audio/textbook/0'+n+'-1.mp3'),'textbook original playback lesson '+n);
+
 }
 for(let n=8;n<=13;n++){
   document.querySelectorAll('#lessonList .lesson')[n-1].click();
