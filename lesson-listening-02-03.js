@@ -12,12 +12,27 @@ window.ZHIYU_renderListening23=function(n,root,context){
   var audio=element("audio");audio.controls=true;audio.preload="metadata";audio.style.width="100%";
   var status=element("p","Audio sách bài tập HSK5 Thượng, Bài "+n);status.className="muted";status.setAttribute("aria-live","polite");
   var bar=element("div");bar.className="actions";
-  function playPart(part){audio.src="./audio/workbook/"+String(n).padStart(2,"0")+"-"+part+".mp3";status.textContent="Audio gốc Bài "+n+" · Phần "+part;audio.play().catch(function(){status.textContent="Chưa phát được audio tích hợp. Hãy chọn MP3 từ thiết bị bên dưới."})}
+  function trackUrl(part){return "./audio/workbook/"+String(n).padStart(2,"0")+"-"+part+".mp3?v=0412"}
+  function playPart(part){
+    audio.pause();audio.src=trackUrl(part);
+    audio.load();
+    status.textContent="Đang tải audio gốc Bài "+n+" · Phần "+part+"...";
+    audio.play().then(function(){status.textContent="Đang phát audio gốc · Bài "+n+" · Phần "+part}).catch(function(err){
+      status.textContent="Không phát được trong trình duyệt ("+(err&&err.name||"lỗi tải")+"). Dùng liên kết MP3 bên dưới để nghe trực tiếp.";
+    });
+  }
   button("▶ Phần 1 · Câu 1–6",function(){playPart(1)},bar);
   button("▶ Phần 2 · Câu 7–14",function(){playPart(2)},bar);
+  for(var part of [1,2]){
+    var direct=element("a","Mở MP3 gốc phần "+part,bar);
+    direct.href=trackUrl(part);direct.target="_blank";direct.rel="noopener noreferrer";
+    direct.style.cssText="display:inline-flex;align-items:center;padding:10px;color:#37634f;text-decoration:underline";
+  }
   button("↶ Lùi 5 giây",function(){if(audio.src)audio.currentTime=Math.max(0,audio.currentTime-5)},bar);
   var speed=element("select","",bar);[0.75,1,1.25].forEach(function(v){var o=element("option",v+"×",speed);o.value=v});speed.value="1";speed.onchange=function(){audio.playbackRate=Number(speed.value)};
-  audio.addEventListener("error",function(){status.textContent="Chưa tải được audio tích hợp. Bạn có thể chọn file MP3 gốc để nghe."});
+  audio.addEventListener("error",function(){
+    if(audio.src.indexOf("/audio/workbook/")>=0)status.textContent="Không tải được audio trên trình duyệt. Hãy thử bấm Mở MP3 gốc phần 1/2 ngay phía trên.";
+  });
   var fallback=element("details");element("summary","Chọn MP3 gốc từ máy nếu cần",fallback);
   var input=element("input","",fallback);input.type="file";input.accept="audio/*,.mp3,.m4a,.wav";var objectUrl=null;
   input.onchange=function(){var file=input.files&&input.files[0];if(!file)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(file);audio.src=objectUrl;status.textContent="Audio: "+file.name};
