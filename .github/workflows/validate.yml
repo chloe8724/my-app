@@ -6,6 +6,8 @@ on:
       - 'lesson-packs-08-10.js'
       - 'lesson-ui-08-10.js'
       - 'test-zhiyu.cjs'
+      - 'lesson-listening-02-03.js'
+      - 'audio/**'
       - '.github/workflows/validate.yml'
   workflow_dispatch:
 jobs:
@@ -18,6 +20,18 @@ jobs:
           node-version: '22'
       - name: Install jsdom for smoke test
         run: npm install --no-save --no-audit --no-fund jsdom@24
+      - name: Probe original MP3 tracks and codecs
+        run: |
+          for lesson in 02 03; do
+            for part in 1 2; do
+              for type in workbook textbook; do
+                f="audio/$type/$lesson-$part.mp3"
+                echo "=== $f ==="
+                file "$f"
+                ffprobe -v error -show_entries format=format_name,duration,size -show_entries stream=codec_name,codec_type,sample_rate -of default=noprint_wrappers=1 "$f" || exit 1
+              done
+            done
+          done
       - name: Run ZHIYU smoke tests
         run: |
           set -o pipefail
