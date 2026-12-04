@@ -196,7 +196,7 @@ function render(tab,append,api){
       return;
     }
 
-    if(n===8&&pack.officialReadingInfo){
+    if(pack.officialReadingInfo){
       var original=contentCard("📘 Đối chiếu sách bài tập gốc · Câu 15–28");
       add("p","Đáp án bên dưới lấy từ sách đáp án chính thức. Các đoạn định vị chỉ tóm ý của bài đọc, không phải bài đọc nguyên văn.",original);
       var keyBox=add("p","Đáp án đọc hiểu: "+Array.from(pack.readingKeys).map(function(k,i){return (i+15)+k}).join(" · "),original);
@@ -219,6 +219,7 @@ function render(tab,append,api){
         add("p","Cách suy luận: "+it.explanation,item);
       });
     }
+    if(!pack.readingPractice||!pack.readingPractice.length){add("p","Đoạn sách đọc hiểu gốc chưa được số hóa đủ để chấm trắc nghiệm một cách tin cậy. Phần trên chỉ hiển thị đáp án đã đối chiếu và từ khóa tham khảo; không tự tạo câu hỏi giả.");return;}
     add("h3","阅读 · Luyện đọc hiểu có giải thích (14 câu)");
     add("p","Đây là 14 đoạn luyện đọc NGẮN tự biên soạn cho Bài "+n+", không phải nguyên văn 14 câu hỏi của sách bài tập. Đáp án chấm theo các câu luyện tập này.");
     pack.readingPractice.forEach(function(item,i){
