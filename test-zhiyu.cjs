@@ -5,6 +5,7 @@ const assert=require('node:assert/strict');
 const {JSDOM}=require('jsdom');
 const html=fs.readFileSync('index.html','utf8');
 const packs=fs.readFileSync('lesson-packs-08-10.js','utf8');
+const lesson23=fs.readFileSync('lesson-listening-02-03.js','utf8');
 const lesson11=fs.readFileSync('lesson-pack-11.js','utf8');
 const lesson12=fs.readFileSync('lesson-pack-12.js','utf8');
 const lesson13=fs.readFileSync('lesson-pack-13.js','utf8');
@@ -16,9 +17,30 @@ const dom=new JSDOM(html,{url:'https://example.test',runScripts:'outside-only',p
 const w=dom.window;w.HTMLMediaElement.prototype.pause=()=>{};w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.load=()=>{};
 const fakeDB={transaction:()=>({objectStore:()=>({get:()=>{let req={result:undefined};setTimeout(()=>req.onsuccess?.(),0);return req}})})};w.indexedDB={open:()=>{const req={result:fakeDB};setTimeout(()=>req.onsuccess?.(),0);return req}};
 w.addEventListener('error',e=>errors.push(e.error||e.message));
-w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(ui);w.eval(app);
+w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(ui);w.eval(app);
 const document=w.document;
 assert.equal(document.querySelectorAll('#lessonList .lesson').length,18);
+for(let n of [2,3]){
+  document.querySelectorAll('#lessonList .lesson')[n-1].click();
+  assert.equal(document.getElementById('lessonSwitch').value,String(n),'lesson switch '+n);
+  w.page('workbook');
+  const listening=document.querySelectorAll('#l2body .wbQuestion');
+  assert(listening.length>=31,'lesson '+n+' workbook >=31 interactive questions');
+  const q1=[...listening].find(el=>el.querySelector('strong')?.textContent.startsWith('Câu 1 ·'));
+  assert(q1,'lesson '+n+' listening question 1 present');
+  assert(q1.querySelector('strong').textContent.length>15,'lesson '+n+' shows full prompt');
+  assert.equal(q1.querySelectorAll('.wbChoices button').length,4,'all A-D options');
+  assert([...q1.querySelectorAll('button')].some(b=>b.textContent==='Kiểm tra'),'lesson '+n+' has grading');
+  const q14=[...listening].find(el=>el.querySelector('strong')?.textContent.startsWith('Câu 14 ·'));
+  assert(q14,'lesson '+n+' question 14 present');
+  const q28=[...listening].find(el=>el.querySelector('strong')?.textContent.startsWith('Câu 28 ·'));
+  assert(q28,'lesson '+n+' reading question 28 present');
+  assert([...listening].some(el=>el.querySelector('strong')?.textContent.startsWith('Câu 31')),'lesson '+n+' writing question 31');
+  q1.querySelector('.wbChoices button').click();
+  [...q1.querySelectorAll('button')].find(b=>b.textContent==='Kiểm tra').click();
+  assert(q1.textContent.includes(n===2?'Đáp án':'Đáp án'),'lesson '+n+' grades wrong answer');
+  assert(document.getElementById('l2body').textContent.includes('Câu 32'),'lesson '+n+' writing 32');
+}
 for(let n=8;n<=13;n++){
   document.querySelectorAll('#lessonList .lesson')[n-1].click();
   assert.equal(document.getElementById('lessonSwitch').value,String(n),'switch lesson '+n);
