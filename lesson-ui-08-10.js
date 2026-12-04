@@ -105,66 +105,49 @@ function render(tab,append,api){
     button("Đọc hiểu có chữa bài",function(){api.page("workbook")});
   }
   function listen(){
-    add("h3","听力 · Nghe trắc nghiệm (14 câu)");
-    add("p","Chọn audio sách bài tập Bài "+n+" từ thiết bị. Trình phát lưu file trong trình duyệt khi được hỗ trợ; không cần đặt mốc thời gian.");
+    add("h3","听力 · Nghe sách bài tập (14 câu)");
+    add("p","Audio gốc từ bộ NGHE BÀI TẬP HSK5-THƯỢNG mà bạn đã cung cấp. Chọn Phần 1 (câu 1–6) hoặc Phần 2 (câu 7–14), nghe rồi đánh đáp án A/B/C/D; không cần đặt mốc thời gian.");
     var player=add("audio");player.controls=true;player.preload="metadata";player.style.width="100%";
-    var status=add("p","Chưa chọn audio sách bài tập.");status.className="muted";
-    var input=add("input");input.type="file";input.accept="audio/*,.mp3,.m4a,.wav";input.style.display="block";
-    var currentUrl=null;
-    if(pack.workbookAudio&&pack.workbookAudio.part1){
-      var stream=pack.workbookAudio.part1;
-      button("▶ Nghe online phần "+n+"-1 (câu 1–6)",function(){
-        if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
-        player.src=stream;status.textContent="Đang thử phát âm thanh trực tuyến "+n+"-1...";
-        player.play().catch(function(){status.textContent="Nguồn âm thanh chặn phát trực tiếp. Hãy mở trang audio hoặc chọn MP3 từ thiết bị."});
-      });
-      player.addEventListener("error",function(){if(player.src===stream)status.textContent="Không thể phát trực tuyến. Hãy chọn MP3 hoặc mở trang audio."});
-      if(pack.workbookAudio.part2){
-        button("▶ Nghe online phần "+n+"-2 (câu 7–14)",function(){
-          if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
-          player.src=pack.workbookAudio.part2;status.textContent="Đang thử phát phần "+n+"-2...";
-          player.play().catch(function(){status.textContent="Không thể phát trực tuyến. Hãy chọn MP3 từ máy."});
-        });
-      }
-      var link=add("a","Mở trang nghe "+n+"-2");
-      link.href=pack.workbookAudio.providerPage;link.target="_blank";link.rel="noopener noreferrer";link.style.cssText="display:inline-block;margin:8px 0;color:#316b51;text-decoration:underline";
-      add("p",n+"-2: nếu không nghe trực tiếp được, hãy mở trang âm thanh tham khảo hoặc chọn file MP3 từ thiết bị. Người học không cần đặt mốc thời gian.",root);
-    }
-    function playFile(file){
-      if(currentUrl)URL.revokeObjectURL(currentUrl);
-      currentUrl=URL.createObjectURL(file);player.src=currentUrl;status.textContent="Audio: "+file.name;
-    }
-    input.onchange=async function(){
-      var file=input.files&&input.files[0];if(!file)return;
-      playFile(file);
-      try{
-        var db=await api.dbOpen();
-        var t=db.transaction("audio","readwrite");
-        t.objectStore("audio").put(file,"zhiyu-workbook-"+n);
-      }catch(e){status.textContent+=" · Lưu không thành công, vẫn nghe được trong phiên này."}
-    };
-    api.dbOpen().then(function(db){
-      var tx=db.transaction("audio","readonly");
-      var req=tx.objectStore("audio").get("zhiyu-workbook-"+n);
-      req.onsuccess=function(){if(req.result&&!input.files.length)playFile(req.result)};
-    }).catch(function(){});
+    var status=add("p","Chọn Phần 1 hoặc Phần 2 để nghe audio gốc.");status.className="muted";status.setAttribute("aria-live","polite");
     var controls=add("div");controls.className="actions";
-    button("↶ Lùi 5 giây",function(){player.currentTime=Math.max(0,player.currentTime-5)},controls);
+    var currentUrl=null, activePart=1;
+    function originalUrl(part){return "./audio/workbook/"+String(n).padStart(2,"0")+"-"+part+".mp3"}
+    function playPart(part){
+      activePart=part;
+      if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
+      player.src=originalUrl(part);
+      player.playbackRate=Number(speed.value);
+      status.textContent="Audio SBT gốc · Bài "+n+" · Phần "+part;
+      player.play().catch(function(){status.textContent="Chưa phát được audio từ website. Bạn có thể chọn file MP3 gốc từ thiết bị bên dưới."});
+    }
+    button("▶ Phần 1 · Câu 1–6",function(){playPart(1)},controls);
+    button("▶ Phần 2 · Câu 7–14",function(){playPart(2)},controls);
+    button("↶ Lùi 5 giây",function(){if(player.src)player.currentTime=Math.max(0,player.currentTime-5)},controls);
     button("⟲ Nghe lại",function(){if(player.src){player.currentTime=0;player.play().catch(function(){})}},controls);
     var speed=add("select","",controls);
     [["0.75×",0.75],["1×",1],["1.25×",1.25]].forEach(function(x){var o=add("option",x[0],speed);o.value=x[1]});
     speed.value="1";speed.onchange=function(){player.playbackRate=Number(speed.value)};
+    player.addEventListener("error",function(){if(!currentUrl)status.textContent="File audio gốc chưa được xuất bản hoặc không tải được. Bạn vẫn có thể chọn MP3 từ thiết bị.";});
+    var fallback=add("details"),title=add("summary","Dùng file audio MP3 gốc từ máy khi cần",fallback);
+    var input=add("input","",fallback);input.type="file";input.accept="audio/*,.mp3,.m4a,.wav";input.style.margin="10px 0";
+    input.onchange=async function(){
+      var file=input.files&&input.files[0];if(!file)return;
+      if(currentUrl)URL.revokeObjectURL(currentUrl);
+      currentUrl=URL.createObjectURL(file);player.src=currentUrl;status.textContent="Audio do bạn chọn: "+file.name;
+      try{var db=await api.dbOpen();var tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(file,"zhiyu-workbook-"+n);}catch(e){status.textContent+=" (không lưu được vào trình duyệt)"}
+    };
     pack.listeningOptions.forEach(function(options,i){
-      choice(i+1,(pack.listeningQuestions&&pack.listeningQuestions[i])||"Nghe audio, chọn đáp án phù hợp.",options,pack.listeningKeys[i],function(f,ok){
+      var card=choice(i+1,(pack.listeningQuestions&&pack.listeningQuestions[i])||"Nghe audio, chọn đáp án phù hợp.",options,pack.listeningKeys[i],function(f,ok){
         if(!ok&&pack.listeningExplanations&&pack.listeningExplanations[i]){
           var ex=pack.listeningExplanations[i];
           add("p","🔎 Từ khóa: "+ex[0],f);
           add("p","Dịch: "+ex[1],f);
           add("p","Giải thích: "+ex[2],f);
-        }else if(!ok)add("p","Bạn có thể nghe lại đoạn tương ứng và chú ý từ khóa trong hội thoại.",f);
+        }else if(!ok)add("p","Nghe lại phần tương ứng và chú ý từ khóa trong hội thoại.",f);
       });
+      button("🎧 Nghe phần "+(i<6?1:2),function(){playPart(i<6?1:2)},card);
     });
-    add("p","Đáp án 1–14 được đối chiếu từ sách đáp án. Audio sách bài tập không được tải lên GitHub; hãy chọn file MP3/M4A từ thiết bị và dùng nút tua để nghe lại.");
+    add("p","Nguồn audio: bộ MP3 SBT HSK5 Thượng do người học cung cấp. Không sử dụng website nghe bên thứ ba.");
   }
   function readingPractice(){
     if(Array.isArray(pack.officialReading)&&pack.officialReading.length){
