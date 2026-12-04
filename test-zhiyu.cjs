@@ -32,6 +32,24 @@ for(let n=8;n<=13;n++){
   assert(content.includes('Câu 14'),'listening '+n);
   assert(content.includes(n>=11?'Câu 28':'阅读 28'),'reading '+n);
   assert(content.includes('Câu 31'),'writing '+n);
+  for(const part of [1,2]){
+    const name=String(n).padStart(2,'0')+'-'+part+'.mp3';
+    for(const type of ['workbook','textbook']){
+      const filename='audio/'+type+'/'+name;
+      assert(fs.existsSync(filename),'missing original audio '+filename);
+      assert(fs.statSync(filename).size>250000,'too small or invalid audio '+filename);
+    }
+  }
+  let workbookPlay=[...document.querySelectorAll('#l2body button')].find(el=>el.textContent.includes('Phần 2 · Câu 7–14'));
+  assert(workbookPlay,'workbook original audio controls for lesson '+n);
+  workbookPlay.click();
+  assert(document.querySelector('#l2body audio').src.includes('audio/workbook/'+String(n).padStart(2,'0')+'-2.mp3'),'original workbook part 2');
+  w.page('audio');
+  const btn=[...document.querySelectorAll('#dictTrackControls button')].find(el=>el.textContent.includes('Phần 1'));
+  assert(btn,'dictation original audio controls lesson '+n);
+  btn.click();
+  assert(document.getElementById('audioPlayer').src.includes('audio/textbook/'+String(n).padStart(2,'0')+'-1.mp3'),'original textbook audio part 1');
+  w.page('workbook');
   if(n>=11){
     assert(content.includes('Câu 15'),'cloze lesson '+n);
     assert(content.includes('Câu 19'),'original lesson '+n+' reading');
