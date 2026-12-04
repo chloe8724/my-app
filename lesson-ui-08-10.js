@@ -103,17 +103,24 @@ function render(tab,append,api){
     var status=add("p","Chưa chọn audio sách bài tập.");status.className="muted";
     var input=add("input");input.type="file";input.accept="audio/*,.mp3,.m4a,.wav";input.style.display="block";
     var currentUrl=null;
-    if(n===11&&pack.workbookAudio&&pack.workbookAudio.part1){
+    if(pack.workbookAudio&&pack.workbookAudio.part1){
       var stream=pack.workbookAudio.part1;
-      var online=button("▶ Nghe online phần 11-1 (câu 1–6)",function(){
+      button("▶ Nghe online phần "+n+"-1 (câu 1–6)",function(){
         if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
-        player.src=stream;status.textContent="Đang thử phát âm thanh trực tuyến 11-1...";
-        player.play().catch(function(){status.textContent="Nguồn âm thanh chặn phát trực tiếp, hãy mở liên kết hoặc chọn file MP3 từ thiết bị."});
+        player.src=stream;status.textContent="Đang thử phát âm thanh trực tuyến "+n+"-1...";
+        player.play().catch(function(){status.textContent="Nguồn âm thanh chặn phát trực tiếp. Hãy mở trang audio hoặc chọn MP3 từ thiết bị."});
       });
-      player.addEventListener("error",function(){if(player.src===stream)status.textContent="Không thể phát trực tuyến. Vui lòng chọn MP3 từ máy hoặc mở nguồn âm thanh."});
-      var link=add("a","Mở trang có phần 11-2");
+      player.addEventListener("error",function(){if(player.src===stream)status.textContent="Không thể phát trực tuyến. Hãy chọn MP3 hoặc mở trang audio."});
+      if(pack.workbookAudio.part2){
+        button("▶ Nghe online phần "+n+"-2 (câu 7–14)",function(){
+          if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
+          player.src=pack.workbookAudio.part2;status.textContent="Đang thử phát phần "+n+"-2...";
+          player.play().catch(function(){status.textContent="Không thể phát trực tuyến. Hãy chọn MP3 từ máy."});
+        });
+      }
+      var link=add("a","Mở trang nghe "+n+"-2");
       link.href=pack.workbookAudio.providerPage;link.target="_blank";link.rel="noopener noreferrer";link.style.cssText="display:inline-block;margin:8px 0;color:#316b51;text-decoration:underline";
-      add("p","11-2: nguồn công khai có trình phát trên website tham khảo; chưa xác minh được đường dẫn MP3 trực tiếp. Bạn vẫn có thể tải file phần 11-2 lên đây để nghe.",root);
+      add("p",n+"-2: nếu không nghe trực tiếp được, hãy mở trang âm thanh tham khảo hoặc chọn file MP3 từ thiết bị. Người học không cần đặt mốc thời gian.",root);
     }
     function playFile(file){
       if(currentUrl)URL.revokeObjectURL(currentUrl);
