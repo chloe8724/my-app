@@ -16,7 +16,7 @@ function render(tab,append,api){
   function contentCard(label){var e=add("div");e.className="wbQuestion";if(label)add("h3",label,e);return e}
   function choice(nq,question,opts,key,explain,parent){
     var card=add("div","",parent);card.className="wbQuestion";
-    add("strong","Câu "+nq+" · "+question,card);
+    add("strong","Câu "+String(nq).replace(/^R/,"")+" · "+question,card);
     var group=add("div","",card);group.className="wbChoices";
     var feedback=add("div","",card);feedback.setAttribute("aria-live","polite");
     opts.forEach(function(opt,i){
