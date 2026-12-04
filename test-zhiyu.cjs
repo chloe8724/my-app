@@ -1,3 +1,5 @@
+process.on('uncaughtException',err=>{console.error('ASYNC UNCAUGHT',err.name,err.message);process.exitCode=1});
+process.on('unhandledRejection',err=>{console.error('ASYNC REJECTION',err?.name,err?.message);process.exitCode=1});
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const {JSDOM}=require('jsdom');
