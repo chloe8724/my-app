@@ -103,6 +103,18 @@ function render(tab,append,api){
     var status=add("p","Chưa chọn audio sách bài tập.");status.className="muted";
     var input=add("input");input.type="file";input.accept="audio/*,.mp3,.m4a,.wav";input.style.display="block";
     var currentUrl=null;
+    if(n===11&&pack.workbookAudio&&pack.workbookAudio.part1){
+      var stream=pack.workbookAudio.part1;
+      var online=button("▶ Nghe online phần 11-1 (câu 1–6)",function(){
+        if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
+        player.src=stream;status.textContent="Đang thử phát âm thanh trực tuyến 11-1...";
+        player.play().catch(function(){status.textContent="Nguồn âm thanh chặn phát trực tiếp, hãy mở liên kết hoặc chọn file MP3 từ thiết bị."});
+      });
+      player.addEventListener("error",function(){if(player.src===stream)status.textContent="Không thể phát trực tuyến. Vui lòng chọn MP3 từ máy hoặc mở nguồn âm thanh."});
+      var link=add("a","Mở trang có phần 11-2");
+      link.href=pack.workbookAudio.providerPage;link.target="_blank";link.rel="noopener noreferrer";link.style.cssText="display:inline-block;margin:8px 0;color:#316b51;text-decoration:underline";
+      add("p","11-2: nguồn công khai có trình phát trên website tham khảo; chưa xác minh được đường dẫn MP3 trực tiếp. Bạn vẫn có thể tải file phần 11-2 lên đây để nghe.",root);
+    }
     function playFile(file){
       if(currentUrl)URL.revokeObjectURL(currentUrl);
       currentUrl=URL.createObjectURL(file);player.src=currentUrl;status.textContent="Audio: "+file.name;
