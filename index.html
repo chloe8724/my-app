@@ -45,9 +45,9 @@ input[type=file]{max-width:100%;font-size:12px}footer{margin:25px 0;color:#85968
 </head>
 <body>
 <div class="app">
-<aside><div class="logo">知语 · ZHIYU <small>PERSONAL CHINESE TUTOR</small></div>
+<aside><div class="logo">知语 · ZHIYU <small>CHINESE SELF-STUDY</small></div>
 <div class="nav" id="nav">
-<button data-page="classroom" class="active">🎓 Lớp học AI</button>
+<button data-page="classroom" class="active">📖 Bài học</button>
 <button data-page="library">📚 Thư viện & 18 bài</button>
 <button data-page="vocab">🀄 Từ vựng</button>
 <button data-page="practice">✍️ Luyện tập</button>
@@ -56,7 +56,7 @@ input[type=file]{max-width:100%;font-size:12px}footer{margin:25px 0;color:#85968
 </div><p class="muted" style="margin-top:35px">HSK5 Thượng · Bản học thử</p>
 </aside>
 <main>
-<div class="top"><div><div class="eyebrow">WELCOME TO YOUR CLASSROOM</div><h1>你好, hôm nay mình học gì?</h1><div class="muted">Bắt đầu với Bài 1 · 爱的细节 — Những điều nhỏ nhặt trong tình yêu</div></div><span class="pill">🌿 HSK 5 · Thượng</span></div>
+<div class="top"><div><div class="eyebrow">YOUR CHINESE STUDY SPACE</div><h1>你好, hôm nay mình học gì?</h1><div class="muted">Bắt đầu với Bài 1 · 爱的细节 — Những điều nhỏ nhặt trong tình yêu</div></div><span class="pill">🌿 HSK 5 · Thượng</span></div>
 <div class="cards">
 <div class="card stat"><span class="muted">Số bài trong sách</span><strong>18</strong></div>
 <div class="card stat"><span class="muted">Bài đang học</span><strong id="currentLessonStat">01</strong></div>
@@ -65,24 +65,19 @@ input[type=file]{max-width:100%;font-size:12px}footer{margin:25px 0;color:#85968
 </div>
 <section data-view="classroom">
 <div class="stage">
-<div class="board"><div class="boardhead"><strong>📖 BẢNG GIẢNG BÀI · BÀI 01</strong><span id="slideCount">1 / 7</span></div>
+<div class="board"><div class="boardhead"><strong>📖 NỘI DUNG TỰ HỌC · BÀI 01</strong><span id="slideCount">1 / 7</span></div>
 <div class="boardbody"><div class="eyebrow" id="slideKind">KHỞI ĐỘNG</div><div class="chinese" id="slideZh">爱的细节</div><div class="pinyin" id="slidePy">Ài de xìjié</div><p class="translation" id="slideVi"></p><p class="muted" id="slideSource"></p></div>
 <div style="padding:0 22px 22px"><div class="progress"><div class="bar" id="lessonBar"></div></div>
 <div class="actions">
-<button class="btn secondary" id="prevSlide">← Trước</button><button class="btn" id="speakSlide">🔊 Nghe cô giảng</button><button class="btn outline" id="stopSpeak">■ Dừng</button><button class="btn secondary" id="nextSlide">Tiếp →</button>
+<button class="btn secondary" id="prevSlide">← Trước</button><button class="btn secondary" id="nextSlide">Tiếp →</button>
 </div><label class="muted">Tốc độ giọng đọc <select id="rate"><option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option></select></label></div></div>
-<div class="card"><div class="speaker"><div class="avatar" aria-hidden="true">👩🏻‍🏫</div><div><h3>林老师 · Giáo viên</h3><div class="muted">Lời giảng theo kịch bản · không phải chatbot AI</div></div></div>
-<p class="translation" id="teacherSpeech"></p>
-<div class="notice"><strong>Ghi chú về bài học</strong><p style="margin:5px 0">Bài giảng mở đầu này được biên soạn để minh họa cách học tương tác. Chưa phải bản chuyển đầy đủ sách hoặc toàn bộ 36 từ của Bài 1.</p></div>
-<h3 style="margin-top:20px">Hỏi giáo viên</h3><p class="muted">Chế độ hỏi đáp AI tự do chưa kết nối API. Bạn vẫn có thể nghe kịch bản, luyện từ và làm bài.</p>
-<textarea disabled placeholder="Cần cấu hình AI backend để hỏi tự do..."></textarea>
-</div></div></section>
+<div class="card"><h3>Ghi chú tự học</h3><p class="translation" id="teacherSpeech"></p><div class="notice">Nội dung minh họa, chưa đủ từ vựng và kiến thức của Bài 1. Mở mục Từ vựng để nghe phát âm.</div><button class="btn secondary" onclick="page('vocab')">Mở từ vựng</button></div></div></section>
 <section data-view="library" class="hide"><div class="card"><h2>Thư viện giáo trình</h2><p class="muted">Giáo trình chuẩn HSK5 Thượng có 18 bài. Nội dung được hiển thị theo mục lục; chỉ Bài 1 có hoạt động học minh họa. Không đưa sách scan có bản quyền lên GitHub công khai.</p><div class="lessonlist" id="lessonList"></div></div></section>
 <section data-view="vocab" class="hide"><div class="card"><h2>Từ vựng Bài 1 · thẻ minh họa</h2><p class="muted">Chọn một từ để nghe, xem nghĩa và lưu trạng thái đã thuộc. Đây chưa phải toàn bộ danh sách từ của bài.</p><div class="wordgrid" id="words"></div><div class="card" style="margin-top:16px;background:#f6faf5"><div id="wordDetail" class="translation">Chọn một từ ở trên để bắt đầu.</div><div class="actions"><button class="btn" id="sayWord">🔊 Phát âm</button><button class="btn secondary" id="markKnown">✓ Đã thuộc</button></div></div></div></section>
 <section data-view="practice" class="hide"><div class="card"><h2>Luyện tập bổ sung Bài 1</h2><p class="muted">Các câu dưới đây là bài tập <b>tự biên soạn</b> theo chủ đề và từ vựng Bài 1, không sao chép từ sách bài tập. Sách bài tập gốc Bài 1: trang in 8–14.</p><div id="quizArea"></div><button class="btn secondary" id="resetQuiz">↻ Làm lại</button></div></section>
 <section data-view="audio" class="hide"><div class="stage"><div class="card"><h2>🎧 Thư viện nghe cá nhân</h2><p class="muted">Chọn file MP3/M4A/WAV của bạn. File được lưu vào IndexedDB trên thiết bị đang dùng, không tải lên GitHub.</p><input type="file" accept="audio/*" id="audioFile"><div style="margin:14px 0"><audio id="audioPlayer" controls style="width:100%"></audio></div><div id="audioStatus" class="muted">Chưa gắn audio.</div></div><div class="card"><h2>🎙️ Luyện nói</h2><p class="muted">Micro và nhận dạng tiếng Trung phụ thuộc trình duyệt và quyền truy cập. Chức năng này không chấm chính xác thanh điệu.</p><button class="btn" id="startMic">🎙️ Bắt đầu nhận dạng</button><p id="micStatus" class="translation">Chưa bắt đầu.</p><button class="btn secondary" id="sayExample">🔊 Nghe câu mẫu</button><p class="chinese" style="font-size:22px">细节很重要。</p></div></div></section>
 <section data-view="progress" class="hide"><div class="card"><h2>Tiến độ của bạn</h2><p class="muted">Tiến độ được lưu trên chính trình duyệt này. Xóa dữ liệu trình duyệt có thể làm mất tiến độ; hãy xuất bản sao.</p><div id="progressInfo" class="translation"></div><div class="actions"><button class="btn" id="exportData">⬇ Xuất tiến độ JSON</button><label class="btn secondary">⬆ Nhập tiến độ<input id="importData" type="file" accept=".json,application/json" class="hide"></label><button class="btn outline" id="resetData">Xóa tiến độ</button></div><p class="notice">Đối với giáo trình và audio riêng, hãy giữ bản gốc trên Google Drive. Tính năng nhập PDF và OCR tự động sẽ được phát triển ở phiên bản sau.</p></div></section>
-<footer>© ZHIYU AI · Bản MVP 0.1. Tài liệu tham chiếu: Giáo trình chuẩn HSK5 Thượng, Bài 1 (trang in 14–20); Sách bài tập HSK5 Thượng, Bài 1 (trang in 8–14). Không bao gồm bản sao nguyên sách hay audio có bản quyền.</footer>
+<footer>© ZHIYU AI · Bản tự học 0.2. Tài liệu tham chiếu: Giáo trình chuẩn HSK5 Thượng, Bài 1 (trang in 14–20); Sách bài tập HSK5 Thượng, Bài 1 (trang in 8–14). Không bao gồm bản sao nguyên sách hay audio có bản quyền.</footer>
 </main></div>
 <script>
 (function(){
@@ -119,14 +114,11 @@ function save(){localStorage.setItem(key,JSON.stringify(state));stats()}
 function id(x){return document.getElementById(x)}
 function stats(){id('knownStat').textContent=state.known.length;id('scoreStat').textContent=Object.keys(state.answers).filter(function(k){return state.answers[k]===QUIZ[+k].a}).length;id('currentLessonStat').textContent=String(state.lesson).padStart(2,'0')}
 function voice(text,lang){if(!('speechSynthesis' in window)){alert('Trình duyệt này chưa hỗ trợ đọc giọng nói.');return}var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=+id('rate').value;var vs=speechSynthesis.getVoices();var found=vs.find(function(v){return v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0])});if(found)u.voice=found;speechSynthesis.speak(u)}
-function sayLesson(s){if(!('speechSynthesis' in window)){alert('Không hỗ trợ Web Speech API.');return}speechSynthesis.cancel();voice(s.speech,'vi-VN');if(s.cn)voice(s.cn,'zh-CN');if(s.after)voice(s.after,'vi-VN')}
-function showSlide(){var s=SLIDES[state.slide];id('slideKind').textContent=s.type;id('slideZh').textContent=s.zh;id('slidePy').textContent=s.py;id('slideVi').textContent=s.vi;id('slideSource').textContent=s.source;id('teacherSpeech').textContent=s.speech+(s.cn?' ['+s.cn+'] ':'')+(s.after||'');id('slideCount').textContent=(state.slide+1)+' / '+SLIDES.length;id('lessonBar').style.width=((state.slide+1)*100/SLIDES.length)+'%';save()}
+function showSlide(){var s=SLIDES[state.slide];id('slideKind').textContent=s.type;id('slideZh').textContent=s.zh;id('slidePy').textContent=s.py;id('slideVi').textContent=s.vi;id('slideSource').textContent=s.source;id('teacherSpeech').textContent=s.vi;id('slideCount').textContent=(state.slide+1)+' / '+SLIDES.length;id('lessonBar').style.width=((state.slide+1)*100/SLIDES.length)+'%';save()}
 function page(p){document.querySelectorAll('[data-view]').forEach(function(x){x.classList.toggle('hide',x.getAttribute('data-view')!==p)});document.querySelectorAll('[data-page]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-page')===p)});if(p==='progress')showProgress()}
 document.querySelectorAll('[data-page]').forEach(function(x){x.addEventListener('click',function(){page(x.getAttribute('data-page'))})});
 id('nextSlide').onclick=function(){state.slide=Math.min(SLIDES.length-1,state.slide+1);showSlide()};
 id('prevSlide').onclick=function(){state.slide=Math.max(0,state.slide-1);showSlide()};
-id('speakSlide').onclick=function(){sayLesson(SLIDES[state.slide])};
-id('stopSpeak').onclick=function(){if('speechSynthesis'in window)speechSynthesis.cancel()};
 var selected=0;
 function displayWords(){id('words').innerHTML='';WORDS.forEach(function(w,i){var b=document.createElement('button');b.className='word'+(selected===i?' selected':'');b.innerHTML='<strong>'+w.zh+'</strong><small>'+w.py+'</small><small>'+(state.known.includes(w.zh)?'✓ Đã thuộc':'Chưa thuộc')+'</small>';b.onclick=function(){selected=i;displayWords()};id('words').appendChild(b)});var w=WORDS[selected];id('wordDetail').innerHTML='<div class="chinese" style="font-size:32px">'+w.zh+'</div><div class="pinyin">'+w.py+'</div><p><b>Nghĩa:</b> '+w.vi+'</p><p>'+w.ex+'</p><p class="muted">'+w.exvi+'</p>'}
 id('sayWord').onclick=function(){speechSynthesis.cancel();voice(WORDS[selected].zh,'zh-CN')};
