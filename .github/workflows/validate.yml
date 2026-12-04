@@ -34,6 +34,15 @@ jobs:
               done
             done
           done
+      - name: Verify public GitHub Pages serves actual original workbook MP3
+        run: |
+          url="https://chloe8724.github.io/my-app/audio/workbook/02-1.mp3?check=dec04"
+          echo "Checking: $url"
+          curl --fail --location --show-error --silent --retry 3 --max-time 25 -D /tmp/hsk5headers -o /tmp/live-02-1.mp3 "$url"
+          sed -n '1,22p' /tmp/hsk5headers
+          file /tmp/live-02-1.mp3
+          ffprobe -v error -show_entries format=format_name,duration,size -of default=noprint_wrappers=1 /tmp/live-02-1.mp3
+          test "$(stat -c%s /tmp/live-02-1.mp3)" -gt 2000000
       - name: Run ZHIYU smoke tests
         run: |
           set -o pipefail
