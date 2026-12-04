@@ -22,8 +22,8 @@ jobs:
       - name: Download original audio archives from learner's Google Drive
         run: |
           mkdir -p /tmp/hsk5
-          gdown --fuzzy 'https://drive.google.com/file/d/1FOYr_NsjEipykaCYzl6f3n8inRTMEiiH/view' -O /tmp/hsk5/workbook.rar
-          gdown --fuzzy 'https://drive.google.com/file/d/1wMWDgmBbqV9PXoI3VBPpj2iYg1nxiPjo/view' -O /tmp/hsk5/textbook.rar
+          gdown '1FOYr_NsjEipykaCYzl6f3n8inRTMEiiH' -O /tmp/hsk5/workbook.rar
+          gdown '1wMWDgmBbqV9PXoI3VBPpj2iYg1nxiPjo' -O /tmp/hsk5/textbook.rar
           test "$(stat -c%s /tmp/hsk5/workbook.rar)" -gt 70000000
           test "$(stat -c%s /tmp/hsk5/textbook.rar)" -gt 50000000
       - name: Extract lesson 08–13 audio (2 parts per lesson)
