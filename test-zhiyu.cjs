@@ -1,0 +1,34 @@
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const {JSDOM}=require('jsdom');
+const html=fs.readFileSync('index.html','utf8');
+const packs=fs.readFileSync('lesson-packs-08-10.js','utf8');
+const ui=fs.readFileSync('lesson-ui-08-10.js','utf8');
+const app=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(Boolean).at(-1);
+assert(app,'Main inline script not found');
+const errors=[];
+const dom=new JSDOM(html,{url:'https://example.test',runScripts:'outside-only',pretendToBeVisual:true});
+const w=dom.window;w.HTMLMediaElement.prototype.pause=()=>{};w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.load=()=>{};
+w.addEventListener('error',e=>errors.push(e.error||e.message));
+w.eval(packs);w.eval(ui);w.eval(app);
+const document=w.document;
+assert.equal(document.querySelectorAll('#lessonList .lesson').length,18);
+for(let n=8;n<=10;n++){
+  document.querySelectorAll('#lessonList .lesson')[n-1].click();
+  assert.equal(document.getElementById('lessonSwitch').value,String(n),'switch lesson '+n);
+  assert(document.querySelector('[data-view="lesson2"] h2').textContent.includes('Bài '+n),'heading '+n);
+  w.page('vocab');
+  assert(document.querySelectorAll('#words .vocabrow').length>=35,'vocab rows '+n);
+  w.page('grammar');
+  assert(document.getElementById('l2body').textContent.includes('Ngữ pháp'),'grammar '+n);
+  w.page('workbook');
+  const content=document.getElementById('l2body').textContent;
+  assert(content.includes('Câu 14'),'listening '+n);
+  assert(content.includes('阅读 28'),'reading '+n);
+  assert(content.includes('Câu 31'),'writing '+n);
+  w.page('review');
+  assert(document.getElementById('l2body').textContent.includes('flashcard'),'flashcards '+n);
+}
+document.querySelectorAll('#lessonList .lesson')[0].click();w.page('vocab');assert(document.querySelectorAll('#words .vocabrow').length>10,'lesson 1 stays available');
+assert.equal(errors.length,0,'Browser script errors: '+errors.map(String).join('; '));
+console.log('ZHIYU smoke test passed: lessons 1 and 8-10, navigation, vocab, grammar, workbook, reading, writing, review.');
