@@ -32,14 +32,7 @@ for(let n=8;n<=13;n++){
   assert(content.includes('Câu 14'),'listening '+n);
   assert(content.includes(n>=11?'Câu 28':'阅读 28'),'reading '+n);
   assert(content.includes('Câu 31'),'writing '+n);
-  if(n===13){
-    assert(content.includes('đáp án chính thức')||content.includes('Đáp án đọc hiểu'),'lesson 13 official key shown');
-    assert(content.includes('không phải bài đọc nguyên văn'),'lesson 13 source limitation shown');
-    w.page('progress');
-    assert(document.getElementById('progressInfo').textContent.includes('13 / 18'),'13 lessons progress');
-    w.page('workbook');
-  }
-  if(n>=11&&n<=12){
+  if(n>=11){
     assert(content.includes('Câu 15'),'cloze lesson '+n);
     assert(content.includes('Câu 19'),'original lesson '+n+' reading');
     const q19=[...document.querySelectorAll('#l2body .wbQuestion')].find(el=>el.querySelector('strong')?.textContent.startsWith('Câu 19'));
@@ -49,9 +42,9 @@ for(let n=8;n<=13;n++){
     assert(q19.textContent.includes('Dịch đoạn'),'wrong answer shows translation');
     assert(document.querySelectorAll('#l2body mark').length>0,'highlight evidence');
     w.page('audio');
-    assert(document.getElementById('dictReference').value.length>400,'dictation full passage');
+    assert(document.getElementById('dictReference').value.length>400,'dictation full passage for lesson '+n);
     w.page('progress');
-    assert(document.getElementById('progressInfo').textContent.includes('13 / 18'),'lesson '+n+' progress');
+    assert(document.getElementById('progressInfo').textContent.includes('13 / 18'),'progress for lesson '+n);
   }
   w.page('review');
   assert(document.getElementById('l2body').textContent.includes('flashcard'),'flashcards '+n);
