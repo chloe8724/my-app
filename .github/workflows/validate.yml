@@ -21,4 +21,4 @@ jobs:
       - name: Run ZHIYU smoke tests
         run: |
           set -o pipefail
-          node test-zhiyu.cjs 2>&1 | tail -c 4500
+          node test-zhiyu.cjs 2>&1 | awk 'length($0)<600' | tail -c 4500
