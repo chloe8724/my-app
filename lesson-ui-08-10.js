@@ -106,13 +106,41 @@ function render(tab,append,api){
     [["0.75×",0.75],["1×",1],["1.25×",1.25]].forEach(function(x){var o=add("option",x[0],speed);o.value=x[1]});
     speed.value="1";speed.onchange=function(){player.playbackRate=Number(speed.value)};
     pack.listeningOptions.forEach(function(options,i){
-      choice(i+1,"Nghe audio, chọn đáp án phù hợp.",options,pack.listeningKeys[i],function(f,ok){
-        if(!ok)add("p","Bạn có thể nghe lại đoạn tương ứng và chú ý những từ khóa trong hội thoại.",f);
+      choice(i+1,(pack.listeningQuestions&&pack.listeningQuestions[i])||"Nghe audio, chọn đáp án phù hợp.",options,pack.listeningKeys[i],function(f,ok){
+        if(!ok&&pack.listeningExplanations&&pack.listeningExplanations[i]){
+          var ex=pack.listeningExplanations[i];
+          add("p","🔎 Từ khóa: "+ex[0],f);
+          add("p","Dịch: "+ex[1],f);
+          add("p","Giải thích: "+ex[2],f);
+        }else if(!ok)add("p","Bạn có thể nghe lại đoạn tương ứng và chú ý từ khóa trong hội thoại.",f);
       });
     });
-    add("p","Đáp án 1–14 được tham chiếu từ sách đáp án; các lựa chọn được nhập lại để luyện tập, không phát audio trực tiếp từ GitHub.");
+    add("p","Đáp án 1–14 được đối chiếu từ sách đáp án. Audio sách bài tập không được tải lên GitHub; hãy chọn file MP3/M4A từ thiết bị và dùng nút tua để nghe lại.");
   }
   function readingPractice(){
+    if(n===8&&pack.officialReadingInfo){
+      var original=contentCard("📘 Đối chiếu sách bài tập gốc · Câu 15–28");
+      add("p","Đáp án bên dưới lấy từ sách đáp án chính thức. Các đoạn định vị chỉ tóm ý của bài đọc, không phải bài đọc nguyên văn.",original);
+      var keyBox=add("p","Đáp án đọc hiểu: "+Array.from(pack.readingKeys).map(function(k,i){return (i+15)+k}).join(" · "),original);
+      keyBox.style.fontWeight="700";
+      var details=add("details","",original);
+      var summary=add("summary","Xem từ khóa và cách định vị câu 19–28 (theo sách)",details);
+      summary.style.cursor="pointer";
+      pack.officialReadingInfo.items.forEach(function(it){
+        var item=add("div","",details);item.className="wbQuestion";
+        add("strong","Câu "+it.n+" · Đáp án "+pack.readingKeys[it.n-15],item);
+        var passage=add("p",it.passage,item);passage.style.lineHeight="2";
+        var pos=it.passage.indexOf(it.keyword);
+        if(pos>=0){
+          passage.replaceChildren();
+          passage.append(document.createTextNode(it.passage.slice(0,pos)));
+          var h=add("mark",it.keyword,passage);h.style.background="#ffe49a";
+          passage.append(document.createTextNode(it.passage.slice(pos+it.keyword.length)));
+        }
+        add("p","Dịch từ khóa: "+it.translation,item);
+        add("p","Cách suy luận: "+it.explanation,item);
+      });
+    }
     add("h3","阅读 · Luyện đọc hiểu có giải thích (14 câu)");
     add("p","Đây là 14 đoạn luyện đọc NGẮN tự biên soạn cho Bài "+n+", không phải nguyên văn 14 câu hỏi của sách bài tập. Đáp án chấm theo các câu luyện tập này.");
     pack.readingPractice.forEach(function(item,i){
