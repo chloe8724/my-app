@@ -1,4 +1,4 @@
-name: Import learner-provided HSK5 audio (lessons 02–15)
+name: Import learner-provided HSK5 audio (lessons 02–16)
 on:
   push:
     paths:
@@ -26,12 +26,12 @@ jobs:
           gdown '1wMWDgmBbqV9PXoI3VBPpj2iYg1nxiPjo' -O /tmp/hsk5/textbook.rar
           test "$(stat -c%s /tmp/hsk5/workbook.rar)" -gt 70000000
           test "$(stat -c%s /tmp/hsk5/textbook.rar)" -gt 50000000
-      - name: Extract lesson 02–15 audio (2 parts per lesson)
+      - name: Extract lesson 02–16 audio (2 parts per lesson)
         run: |
           mkdir -p /tmp/hsk5/wb /tmp/hsk5/tb audio/workbook audio/textbook
           7z x -y /tmp/hsk5/workbook.rar -o/tmp/hsk5/wb
           7z x -y /tmp/hsk5/textbook.rar -o/tmp/hsk5/tb
-          for lesson in 02 03 08 09 10 11 12 13 14 15; do
+          for lesson in 02 03 08 09 10 11 12 13 14 15 16; do
             for part in 1 2; do
               filename="${lesson}-${part}.mp3"
               wb="$(find /tmp/hsk5/wb -type f -name "$filename" -print -quit)"
@@ -43,7 +43,7 @@ jobs:
               test -s "audio/textbook/$filename"
             done
           done
-          echo "All 40 audio tracks prepared."
+          echo "All 44 audio tracks prepared."
       - name: Commit source audio files
         run: |
           git config user.name 'github-actions[bot]'
@@ -52,6 +52,6 @@ jobs:
           if git diff --cached --quiet; then
             echo 'Audio files already imported.'
           else
-            git commit -m 'Add original HSK5 lesson 02–15 audio from provided Drive archives'
+            git commit -m 'Add original HSK5 lesson 02–16 audio from provided Drive archives'
             git push
           fi
