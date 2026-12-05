@@ -53,5 +53,6 @@ jobs:
             echo 'Audio files already imported.'
           else
             git commit -m 'Add original HSK5 lesson 02–16 audio from provided Drive archives'
+            git pull --rebase origin main
             git push
           fi
