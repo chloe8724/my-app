@@ -106,7 +106,7 @@ function render(tab,append,api){
   }
   function listen(){
     add("h3","听力 · Nghe sách bài tập (14 câu)");
-    add("p","Audio gốc từ bộ NGHE BÀI TẬP HSK5-THƯỢNG mà bạn đã cung cấp. Chọn Phần 1 (câu 1–6) hoặc Phần 2 (câu 7–14), nghe rồi đánh đáp án A/B/C/D; không cần đặt mốc thời gian.");
+    add("p","Audio gốc từ bộ NGHE BÀI TẬP HSK5-"+(n>=19?"HẠ":"THƯỢNG")+" bạn đã cung cấp. Chọn Phần 1 (câu 1–6) hoặc Phần 2 (câu 7–14), nghe rồi đánh đáp án A/B/C/D; không cần đặt mốc thời gian.");
     var player=add("audio");player.controls=true;player.preload="metadata";player.style.width="100%";
     var status=add("p","Chọn Phần 1 hoặc Phần 2 để nghe audio gốc.");status.className="muted";status.setAttribute("aria-live","polite");
     var controls=add("div");controls.className="actions";
@@ -147,7 +147,7 @@ function render(tab,append,api){
       });
       button("🎧 Nghe phần "+(i<6?1:2),function(){playPart(i<6?1:2)},card);
     });
-    add("p","Nguồn audio: bộ MP3 SBT HSK5 Thượng do người học cung cấp. Không sử dụng website nghe bên thứ ba.");
+    add("p","Nguồn audio: bộ MP3 SBT HSK5 "+(n>=19?"Hạ":"Thượng")+" do người học cung cấp. Không sử dụng website nghe bên thứ ba.");
   }
   function readingPractice(){
     if(Array.isArray(pack.officialReading)&&pack.officialReading.length){
