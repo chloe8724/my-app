@@ -13,6 +13,7 @@ const lesson14=fs.readFileSync('lesson-pack-14.js','utf8');
 const lesson15=fs.readFileSync('lesson-pack-15.js','utf8');
 const lesson16=fs.readFileSync('lesson-pack-16.js','utf8');
 const lesson17=fs.readFileSync('lesson-pack-17.js','utf8');
+const lesson18=fs.readFileSync('lesson-pack-18.js','utf8');
 const ui=fs.readFileSync('lesson-ui-08-10.js','utf8');
 const app=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(Boolean).at(-1);
 assert(app,'Main inline script not found');
@@ -21,7 +22,7 @@ const dom=new JSDOM(html,{url:'https://example.test',runScripts:'outside-only',p
 const w=dom.window;w.HTMLMediaElement.prototype.pause=()=>{};w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.load=()=>{};
 const fakeDB={transaction:()=>({objectStore:()=>({get:()=>{let req={result:undefined};setTimeout(()=>req.onsuccess?.(),0);return req}})})};w.indexedDB={open:()=>{const req={result:fakeDB};setTimeout(()=>req.onsuccess?.(),0);return req}};
 w.addEventListener('error',e=>errors.push(e.error||e.message));
-w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(lesson14);w.eval(lesson15);w.eval(lesson16);w.eval(lesson17);w.eval(ui);w.eval(app);
+w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(lesson14);w.eval(lesson15);w.eval(lesson16);w.eval(lesson17);w.eval(lesson18);w.eval(ui);w.eval(app);
 const document=w.document;
 assert.equal(document.querySelectorAll('#lessonList .lesson').length,18);
 for(let n of [2,3]){
@@ -63,7 +64,7 @@ for(let n of [2,3]){
   assert(document.getElementById('audioPlayer').src.includes('/audio/textbook/0'+n+'-1.mp3'),'textbook original playback lesson '+n);
 
 }
-for(let n=8;n<=17;n++){
+for(let n=8;n<=18;n++){
   document.querySelectorAll('#lessonList .lesson')[n-1].click();
   assert.equal(document.getElementById('lessonSwitch').value,String(n),'switch lesson '+n);
   assert(document.querySelector('[data-view="lesson2"] h2').textContent.includes('Bài '+n),'heading '+n);
@@ -106,7 +107,7 @@ for(let n=8;n<=17;n++){
     w.page('audio');
     assert(document.getElementById('dictReference').value.length>400,'dictation full passage for lesson '+n);
     w.page('progress');
-    assert(document.getElementById('progressInfo').textContent.includes('17 / 18'),'progress for lesson '+n);
+    assert(document.getElementById('progressInfo').textContent.includes('18 / 18'),'progress for lesson '+n);
   }
   if(n===14){
     const data=w.ZHIYU_PACKS[14];
@@ -182,9 +183,31 @@ for(let n=8;n<=17;n++){
     [...q28.querySelectorAll('button')].find(el=>el.textContent==='Kiểm tra').click();
     assert(q28.textContent.includes('Dịch đoạn'),'reading wrong-answer explanation');
   }
+  if(n===18){
+    const d=w.ZHIYU_PACKS[18];
+    assert.equal(d.words.filter(w=>!w.extra).length,40,'lesson 18 40 textbook words');
+    assert.equal(d.words.filter(w=>w.extra).length,10,'lesson 18 10 extended words');
+    assert.equal(d.textbookPassage.length,5,'lesson 18 passage');
+    assert.equal(d.officialReading.flatMap(g=>g.qs).length,14,'lesson 18 reading questions');
+    assert.equal(d.listeningOptions.length,14,'lesson 18 listening questions');
+    assert.equal(d.listeningQuestions.length,14,'lesson 18 listening prompts');
+    assert.equal(d.grammarPractice.length,4,'lesson 18 grammar practice');
+    assert.equal(d.writingChunks.length,3,'lesson 18 drag-and-drop writing');
+    assert.equal(d.listeningKeys,'DABBACBBCAACAD','official lesson 18 listening answer key');
+    assert.equal(d.readingKeys,'DBABDCDBCDBBCB','official lesson 18 reading answer key');
+    for(const g of d.officialReading)for(const q of g.qs){
+      assert.equal(q.options.length,4,'four choices for reading '+q.n);
+      assert(g.passage.includes(q.keyword),'highlight evidence '+q.n);
+    }
+    const q28=[...document.querySelectorAll('#l2body .wbQuestion')].find(el=>el.querySelector('strong')?.textContent.startsWith('Câu 28'));
+    assert(q28,'lesson 18 q28 visible');
+    q28.querySelectorAll('.wbChoices button')[0].click();
+    [...q28.querySelectorAll('button')].find(el=>el.textContent==='Kiểm tra').click();
+    assert(q28.textContent.includes('Dịch đoạn'),'wrong reading answer has translation');
+  }
   w.page('review');
   assert(document.getElementById('l2body').textContent.includes('flashcard'),'flashcards '+n);
 }
 document.querySelectorAll('#lessonList .lesson')[0].click();w.page('vocab');assert(document.querySelectorAll('#words .vocabrow').length>10,'lesson 1 stays available');
 assert.equal(errors.length,0,'Browser script errors: '+errors.map(String).join('; '));
-console.log('ZHIYU smoke test passed: lessons 1 and 8-17, navigation, vocab, grammar, workbook, reading, writing, review.');
+console.log('ZHIYU smoke test passed: lessons 1 and 8-18, navigation, vocab, grammar, workbook, reading, writing, review.');
