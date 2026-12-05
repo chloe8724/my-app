@@ -9,6 +9,7 @@ const lesson23=fs.readFileSync('lesson-listening-02-03.js','utf8');
 const lesson11=fs.readFileSync('lesson-pack-11.js','utf8');
 const lesson12=fs.readFileSync('lesson-pack-12.js','utf8');
 const lesson13=fs.readFileSync('lesson-pack-13.js','utf8');
+const lesson14=fs.readFileSync('lesson-pack-14.js','utf8');
 const ui=fs.readFileSync('lesson-ui-08-10.js','utf8');
 const app=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(Boolean).at(-1);
 assert(app,'Main inline script not found');
@@ -17,7 +18,7 @@ const dom=new JSDOM(html,{url:'https://example.test',runScripts:'outside-only',p
 const w=dom.window;w.HTMLMediaElement.prototype.pause=()=>{};w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.load=()=>{};
 const fakeDB={transaction:()=>({objectStore:()=>({get:()=>{let req={result:undefined};setTimeout(()=>req.onsuccess?.(),0);return req}})})};w.indexedDB={open:()=>{const req={result:fakeDB};setTimeout(()=>req.onsuccess?.(),0);return req}};
 w.addEventListener('error',e=>errors.push(e.error||e.message));
-w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(ui);w.eval(app);
+w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(lesson14);w.eval(ui);w.eval(app);
 const document=w.document;
 assert.equal(document.querySelectorAll('#lessonList .lesson').length,18);
 for(let n of [2,3]){
@@ -59,7 +60,7 @@ for(let n of [2,3]){
   assert(document.getElementById('audioPlayer').src.includes('/audio/textbook/0'+n+'-1.mp3'),'textbook original playback lesson '+n);
 
 }
-for(let n=8;n<=13;n++){
+for(let n=8;n<=14;n++){
   document.querySelectorAll('#lessonList .lesson')[n-1].click();
   assert.equal(document.getElementById('lessonSwitch').value,String(n),'switch lesson '+n);
   assert(document.querySelector('[data-view="lesson2"] h2').textContent.includes('Bài '+n),'heading '+n);
@@ -102,11 +103,28 @@ for(let n=8;n<=13;n++){
     w.page('audio');
     assert(document.getElementById('dictReference').value.length>400,'dictation full passage for lesson '+n);
     w.page('progress');
-    assert(document.getElementById('progressInfo').textContent.includes('13 / 18'),'progress for lesson '+n);
+    assert(document.getElementById('progressInfo').textContent.includes('14 / 18'),'progress for lesson '+n);
+  }
+  if(n===14){
+    const data=w.ZHIYU_PACKS[14];
+    assert.equal(data.words.filter(w=>!w.extra).length,41,'official 41 word entries');
+    assert.equal(data.words.filter(w=>w.extra).length,12,'12 extended words');
+    assert.equal(data.officialReading.flatMap(g=>g.qs).length,14,'14 original reading questions');
+    assert.equal(data.listeningOptions.length,14,'14 listening prompts');
+    assert.equal(data.grammarPractice.length,5,'interactive grammar');
+    assert.equal(data.writingChunks.length,3,'three drag drop writing tasks');
+    assert.equal(data.readingKeys,'CADBDACBCADCBC','official workbook reading key');
+    assert.equal(data.listeningKeys,'BADCABBCDCCADD','official listening key');
+    const b19=[...document.querySelectorAll('#l2body .wbQuestion')].find(el=>el.querySelector('strong')?.textContent.startsWith('Câu 19'));
+    assert(b19,'reading question 19 visible');
+    assert.equal(b19.querySelectorAll('.wbChoices button').length,4,'reading answer choices A-D');
+    b19.querySelectorAll('.wbChoices button')[3].click();
+    [...b19.querySelectorAll('button')].find(el=>el.textContent==='Kiểm tra').click();
+    assert(b19.textContent.includes('Chính xác'),'correct answer graded');
   }
   w.page('review');
   assert(document.getElementById('l2body').textContent.includes('flashcard'),'flashcards '+n);
 }
 document.querySelectorAll('#lessonList .lesson')[0].click();w.page('vocab');assert(document.querySelectorAll('#words .vocabrow').length>10,'lesson 1 stays available');
 assert.equal(errors.length,0,'Browser script errors: '+errors.map(String).join('; '));
-console.log('ZHIYU smoke test passed: lessons 1 and 8-13, navigation, vocab, grammar, workbook, reading, writing, review.');
+console.log('ZHIYU smoke test passed: lessons 1 and 8-14, navigation, vocab, grammar, workbook, reading, writing, review.');
