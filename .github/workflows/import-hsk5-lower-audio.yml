@@ -1,0 +1,55 @@
+name: Import original HSK5 Lower Lesson 19 audio
+on:
+  push:
+    paths:
+      - '.github/workflows/import-hsk5-lower-audio.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import-lower-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Install archive tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq 7zip ffmpeg
+          python -m pip install --quiet gdown
+      - name: Download HSK5 Lower original audio archives supplied by learner
+        run: |
+          mkdir -p /tmp/hsk5-lower
+          gdown '1XUjDqOEaYvpYiLtFzXLC4knKf6oAeid6' -O /tmp/hsk5-lower/workbook.rar
+          gdown '1BrUPkHEjPNvFOoQieprNzATwTOJUFdWy' -O /tmp/hsk5-lower/textbook.rar
+          test "$(stat -c%s /tmp/hsk5-lower/workbook.rar)" -gt 10000000
+          test "$(stat -c%s /tmp/hsk5-lower/textbook.rar)" -gt 10000000
+      - name: Extract original 19-1 and 19-2 MP3 from each archive
+        run: |
+          mkdir -p /tmp/hsk5-lower/wb /tmp/hsk5-lower/tb audio/workbook audio/textbook
+          7z x -y /tmp/hsk5-lower/workbook.rar -o/tmp/hsk5-lower/wb
+          7z x -y /tmp/hsk5-lower/textbook.rar -o/tmp/hsk5-lower/tb
+          for part in 1 2; do
+            name="19-${part}.mp3"
+            wb="$(find /tmp/hsk5-lower/wb -type f -name "$name" -print -quit)"
+            tb="$(find /tmp/hsk5-lower/tb -type f -name "$name" -print -quit)"
+            test -n "$wb" && test -n "$tb"
+            cp "$wb" "audio/workbook/$name"
+            cp "$tb" "audio/textbook/$name"
+            for f in "audio/workbook/$name" "audio/textbook/$name"; do
+              test "$(stat -c%s "$f")" -gt 200000
+              ffprobe -v error -show_entries format=format_name,duration,size -of default=noprint_wrappers=1 "$f"
+            done
+          done
+      - name: Commit MP3 audio to main for offline-capable static lessons
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add audio/workbook/19-*.mp3 audio/textbook/19-*.mp3
+          if ! git diff --cached --quiet; then
+            git commit -m 'Import original HSK5 lower lesson 19 MP3 from learner Drive'
+            git pull --rebase origin main
+            git push
+          fi
