@@ -7,6 +7,7 @@ on:
       - 'lesson-ui-08-10.js'
       - 'test-zhiyu.cjs'
       - 'lesson-listening-02-03.js'
+      - 'lesson-pack-14.js'
       - 'audio/**'
       - '.github/workflows/validate.yml'
   workflow_dispatch:
@@ -24,7 +25,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Probe original MP3 tracks and codecs
         run: |
-          for lesson in 02 03; do
+          for lesson in 02 03 14; do
             for part in 1 2; do
               for type in workbook textbook; do
                 f="audio/$type/$lesson-$part.mp3"
@@ -43,6 +44,17 @@ jobs:
           file /tmp/live-02-1.mp3
           ffprobe -v error -show_entries format=format_name,duration,size -of default=noprint_wrappers=1 /tmp/live-02-1.mp3
           test "$(stat -c%s /tmp/live-02-1.mp3)" -gt 2000000
+      - name: Verify lesson 14 audio publicly available after deployment
+        run: |
+          for kind in workbook textbook; do
+            for part in 1 2; do
+              url="https://chloe8724.github.io/my-app/audio/$kind/14-$part.mp3?check=043"
+              echo "Checking $url"
+              curl --fail --location --show-error --silent --retry 6 --retry-delay 5 --max-time 30 -o /tmp/zhi14.mp3 "$url"
+              ffprobe -v error -show_entries format=format_name,duration,size -of default=noprint_wrappers=1 /tmp/zhi14.mp3
+              test "$(stat -c%s /tmp/zhi14.mp3)" -gt 250000
+            done
+          done
       - name: Run ZHIYU smoke tests
         run: |
           set -o pipefail
