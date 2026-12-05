@@ -10,6 +10,7 @@ on:
       - 'lesson-pack-14.js'
       - 'lesson-pack-16.js'
       - 'lesson-pack-17.js'
+      - 'lesson-pack-18.js'
       - 'audio/**'
       - '.github/workflows/validate.yml'
   workflow_dispatch:
@@ -27,7 +28,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Probe original MP3 tracks and codecs
         run: |
-          for lesson in 02 03 14 16 17; do
+          for lesson in 02 03 14 16 17 18; do
             for part in 1 2; do
               for type in workbook textbook; do
                 f="audio/$type/$lesson-$part.mp3"
@@ -48,7 +49,7 @@ jobs:
           test "$(stat -c%s /tmp/live-02-1.mp3)" -gt 2000000
       - name: Verify original MP3 publicly available after deployment
         run: |
-          for lesson in 14 16 17; do
+          for lesson in 14 16 17 18; do
             for kind in workbook textbook; do
               for part in 1 2; do
                 url="https://chloe8724.github.io/my-app/audio/$kind/$lesson-$part.mp3?check=045"
