@@ -111,7 +111,7 @@ for(let n=8;n<=20;n++){
     w.page('audio');
     assert(document.getElementById('dictReference').value.length>400,'dictation full passage for lesson '+n);
     w.page('progress');
-    assert(document.getElementById('progressInfo').textContent.includes((n>=19?'2 / 18':'18 / 18')),'progress for lesson '+n);
+    assert(document.getElementById('progressInfo').textContent.includes((n>=19?'3 / 18':'18 / 18')),'progress for lesson '+n);
   }
   if(n===14){
     const data=w.ZHIYU_PACKS[14];
@@ -262,6 +262,11 @@ for(let n=8;n<=20;n++){
 document.querySelectorAll('#lessonList .lesson')[0].click();w.page('vocab');assert(document.querySelectorAll('#words .vocabrow').length>10,'lesson 1 stays available');
 assert.equal(errors.length,0,'Browser script errors: '+errors.map(String).join('; '));
 assert.equal(document.getElementById('volumeSwitch').value,'upper','return from Lower to Upper preserves course');
+document.querySelectorAll('#lessonList .lesson')[20].click();
+assert.equal(document.getElementById('lessonSwitch').value,'21','lesson 21 opens from sidebar without not-digitized alert');
+w.page('vocab');assert(document.querySelectorAll('#words .vocabrow').length>=40,'lesson 21 vocabulary visible');
+w.page('grammar');assert(document.getElementById('l2body').textContent.includes('Ngữ pháp'),'lesson 21 grammar visible');
+w.page('workbook');assert(document.getElementById('l2body').textContent.includes('Câu 28'),'lesson 21 workbook visible');
 assert.equal(w.ZHIYU_PACKS[21].listeningQuestions.length,14,'lesson 21 listening questions');
 assert.equal(w.ZHIYU_PACKS[21].officialReading.flatMap(g=>g.qs).length,14,'lesson 21 reading questions');
 assert.equal(w.ZHIYU_PACKS[21].writingChunks.length,3,'lesson 21 writing questions');
