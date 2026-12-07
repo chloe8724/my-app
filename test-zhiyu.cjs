@@ -112,7 +112,7 @@ for(let n=8;n<=20;n++){
     w.page('audio');
     assert(document.getElementById('dictReference').value.length>400,'dictation full passage for lesson '+n);
     w.page('progress');
-    assert(document.getElementById('progressInfo').textContent.includes((n>=19?'3 / 18':'18 / 18')),'progress for lesson '+n);
+    assert(document.getElementById('progressInfo').textContent.includes((n>=19?'4 / 18':'18 / 18')),'progress for lesson '+n);
   }
   if(n===14){
     const data=w.ZHIYU_PACKS[14];
