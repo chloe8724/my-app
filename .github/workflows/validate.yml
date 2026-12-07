@@ -13,6 +13,8 @@ on:
       - 'lesson-pack-18.js'
       - 'lesson-pack-19.js'
       - 'lesson-pack-20.js'
+      - 'lesson-pack-21.js'
+      - 'lesson-pack-22.js'
       - 'audio/**'
       - '.github/workflows/validate.yml'
   workflow_dispatch:
@@ -30,7 +32,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Probe original MP3 tracks and codecs
         run: |
-          for lesson in 02 03 14 16 17 18 19 20; do
+          for lesson in 02 03 14 16 17 18 19 20 21 22; do
             for part in 1 2; do
               for type in workbook textbook; do
                 f="audio/$type/$lesson-$part.mp3"
