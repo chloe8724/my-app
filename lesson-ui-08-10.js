@@ -74,7 +74,7 @@ function render(tab,append,api){
   }
   function readingIntro(){
     if(Array.isArray(pack.textbookPassage)&&pack.textbookPassage.length){
-      add("h3","课文 · Bài khóa nguyên văn · Bài "+n);
+      add("h3",(n>=21?"课文导读 · Tóm tắt và hướng dẫn đọc · Bài ":"课文 · Bài khóa nguyên văn · Bài ")+n);
       add("p","Bấm “Hiện dịch” ở từng đoạn khi cần. Chỉ nghe phát âm từ vựng; phần bài khóa dành cho người học tự đọc.");
       pack.textbookPassage.forEach(function(par,i){
         var block=contentCard("Đoạn "+(i+1));
