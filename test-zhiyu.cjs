@@ -18,7 +18,7 @@ const lesson19=fs.readFileSync('lesson-pack-19.js','utf8');
 const lesson20=fs.readFileSync('lesson-pack-20.js','utf8');
 const lesson21=fs.readFileSync('lesson-pack-21.js','utf8');
 const lesson22=fs.readFileSync('lesson-pack-22.js','utf8');
-const lesson23=fs.readFileSync('lesson-pack-23.js','utf8');
+const lessonPack23=fs.readFileSync('lesson-pack-23.js','utf8');
 const ui=fs.readFileSync('lesson-ui-08-10.js','utf8');
 const app=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(Boolean).at(-1);
 assert(app,'Main inline script not found');
@@ -27,7 +27,7 @@ const dom=new JSDOM(html,{url:'https://example.test',runScripts:'outside-only',p
 const w=dom.window;w.HTMLMediaElement.prototype.pause=()=>{};w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.load=()=>{};
 const fakeDB={transaction:()=>({objectStore:()=>({get:()=>{let req={result:undefined};setTimeout(()=>req.onsuccess?.(),0);return req}})})};w.indexedDB={open:()=>{const req={result:fakeDB};setTimeout(()=>req.onsuccess?.(),0);return req}};
 w.addEventListener('error',e=>errors.push(e.error||e.message));
-w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(lesson14);w.eval(lesson15);w.eval(lesson16);w.eval(lesson17);w.eval(lesson18);w.eval(lesson19);w.eval(lesson20);w.eval(lesson21);w.eval(lesson22);w.eval(lesson23);w.eval(ui);w.eval(app);
+w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(lesson14);w.eval(lesson15);w.eval(lesson16);w.eval(lesson17);w.eval(lesson18);w.eval(lesson19);w.eval(lesson20);w.eval(lesson21);w.eval(lesson22);w.eval(lessonPack23);w.eval(ui);w.eval(app);
 const document=w.document;
 assert.equal(document.querySelectorAll('#lessonList .lesson').length,23);
 assert.equal(document.getElementById('volumeSwitch').value,'upper','default course stays HSK5 Upper');
