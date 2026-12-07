@@ -270,4 +270,25 @@ w.page('workbook');assert(document.getElementById('l2body').textContent.includes
 assert.equal(w.ZHIYU_PACKS[21].listeningQuestions.length,14,'lesson 21 listening questions');
 assert.equal(w.ZHIYU_PACKS[21].officialReading.flatMap(g=>g.qs).length,14,'lesson 21 reading questions');
 assert.equal(w.ZHIYU_PACKS[21].writingChunks.length,3,'lesson 21 writing questions');
+// Regression: HSK5 Lower Lesson 21 must open from the lesson list, not display the old placeholder.
+for(const part of [1,2])for(const type of ['textbook','workbook']){
+  const file='audio/'+type+'/21-'+part+'.mp3';
+  assert(fs.existsSync(file),'lesson 21 source audio missing: '+file);
+  assert(fs.statSync(file).size>250000,'lesson 21 audio too small: '+file);
+}
+document.querySelectorAll('#lessonList .lesson')[20].click();
+assert.equal(document.getElementById('lessonSwitch').value,'21','click lesson 21 opens content');
+assert.equal(document.getElementById('volumeSwitch').value,'lower','lesson 21 selects lower volume');
+assert(document.querySelector('[data-view="lesson2"] h2').textContent.includes('汉字叔叔'),'lesson 21 correct title');
+w.page('vocab');
+assert.equal(document.querySelectorAll('#words .vocabrow').length,45,'lesson 21 vocabulary example rows');
+w.page('workbook');
+assert(document.getElementById('l2body').textContent.includes('Câu 28'),'lesson 21 full workbook navigation');
+const wb21=[...document.querySelectorAll('#l2body button')].find(x=>x.textContent.includes('Phần 1 · Câu 1–6'));
+assert(wb21,'lesson 21 workbook audio playback visible');wb21.click();
+assert(document.querySelector('#l2body audio').src.includes('/audio/workbook/21-1.mp3'),'lesson 21 original workbook audio path');
+w.page('audio');
+const txt21=[...document.querySelectorAll('#dictTrackControls button')].find(x=>x.textContent.includes('Phần 1'));
+assert(txt21,'lesson 21 original textbook audio button');txt21.click();
+assert(document.getElementById('audioPlayer').src.includes('/audio/textbook/21-1.mp3'),'lesson 21 original textbook audio path');
 console.log('ZHIYU smoke test passed: HSK5 Upper 1–18 and Lower 19–21, lesson 21 text pack and prior audio, navigation, reading and writing.');
