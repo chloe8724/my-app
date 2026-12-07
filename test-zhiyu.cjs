@@ -20,6 +20,7 @@ const lesson21=fs.readFileSync('lesson-pack-21.js','utf8');
 const lesson22=fs.readFileSync('lesson-pack-22.js','utf8');
 const lessonPack23=fs.readFileSync('lesson-pack-23.js','utf8');
 const lessonPack24=fs.readFileSync('lesson-pack-24.js','utf8');
+const lessonPack25=fs.readFileSync('lesson-pack-25.js','utf8');
 const ui=fs.readFileSync('lesson-ui-08-10.js','utf8');
 const app=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(Boolean).at(-1);
 assert(app,'Main inline script not found');
@@ -28,9 +29,9 @@ const dom=new JSDOM(html,{url:'https://example.test',runScripts:'outside-only',p
 const w=dom.window;w.HTMLMediaElement.prototype.pause=()=>{};w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.load=()=>{};
 const fakeDB={transaction:()=>({objectStore:()=>({get:()=>{let req={result:undefined};setTimeout(()=>req.onsuccess?.(),0);return req}})})};w.indexedDB={open:()=>{const req={result:fakeDB};setTimeout(()=>req.onsuccess?.(),0);return req}};
 w.addEventListener('error',e=>errors.push(e.error||e.message));
-w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(lesson14);w.eval(lesson15);w.eval(lesson16);w.eval(lesson17);w.eval(lesson18);w.eval(lesson19);w.eval(lesson20);w.eval(lesson21);w.eval(lesson22);w.eval(lessonPack23);w.eval(lessonPack24);w.eval(ui);w.eval(app);
+w.eval(lesson23);w.eval(packs);w.eval(lesson11);w.eval(lesson12);w.eval(lesson13);w.eval(lesson14);w.eval(lesson15);w.eval(lesson16);w.eval(lesson17);w.eval(lesson18);w.eval(lesson19);w.eval(lesson20);w.eval(lesson21);w.eval(lesson22);w.eval(lessonPack23);w.eval(lessonPack24);w.eval(lessonPack25);w.eval(ui);w.eval(app);
 const document=w.document;
-assert.equal(document.querySelectorAll('#lessonList .lesson').length,24);
+assert.equal(document.querySelectorAll('#lessonList .lesson').length,25);
 assert.equal(document.getElementById('volumeSwitch').value,'upper','default course stays HSK5 Upper');
 for(let n of [2,3]){
   for(let part of [1,2]){
@@ -114,7 +115,7 @@ for(let n=8;n<=20;n++){
     w.page('audio');
     assert(document.getElementById('dictReference').value.length>400,'dictation full passage for lesson '+n);
     w.page('progress');
-    assert(document.getElementById('progressInfo').textContent.includes((n>=19?'6 / 18':'18 / 18')),'progress for lesson '+n);
+    assert(document.getElementById('progressInfo').textContent.includes((n>=19?'7 / 18':'18 / 18')),'progress for lesson '+n);
   }
   if(n===14){
     const data=w.ZHIYU_PACKS[14];
@@ -368,4 +369,29 @@ assert(document.querySelector('#l2body audio').src.includes('/audio/workbook/24-
 w.page('audio');const tb24=[...document.querySelectorAll('#dictTrackControls button')].find(b=>b.textContent.includes('Phần 1'));
 assert(tb24,'lesson 24 textbook audio buttons');tb24.click();
 assert(document.getElementById('audioPlayer').src.includes('/audio/textbook/24-1.mp3'),'lesson 24 textbook audio URL');
-console.log('ZHIYU smoke test passed: HSK5 Upper 1–18 and Lower 19–24, lesson 21 text pack and prior audio, navigation, reading and writing.');
+// Lesson 25: navigation, exercises and original textbook/workbook MP3 links.
+for(const part of [1,2])for(const type of ['textbook','workbook']){
+ const file='audio/'+type+'/25-'+part+'.mp3';
+ assert(fs.existsSync(file),'lesson 25 original audio missing: '+file);
+ assert(fs.statSync(file).size>250000,'lesson 25 original audio too small: '+file);
+}
+document.querySelectorAll('#lessonList .lesson')[24].click();
+assert.equal(document.getElementById('lessonSwitch').value,'25','lesson 25 navigation');
+assert.equal(document.getElementById('volumeSwitch').value,'lower','lesson 25 lower course');
+assert(document.querySelector('[data-view="lesson2"] h2').textContent.includes('给自己加满水'),'lesson 25 heading');
+assert.equal(w.ZHIYU_PACKS[25].words.length,44,'lesson 25 word count');
+assert.equal(w.ZHIYU_PACKS[25].listeningQuestions.length,14,'lesson 25 listening');
+assert.equal(w.ZHIYU_PACKS[25].readingPractice.length,14,'lesson 25 authored reading');
+assert.equal(w.ZHIYU_PACKS[25].listeningKeys,'ABCADBDCBBBCAD','lesson 25 answer key');
+assert.equal(w.ZHIYU_PACKS[25].readingKeys,'BADCDCACCBCACB','lesson 25 reading key');
+w.page('vocab');assert.equal(document.querySelectorAll('#words .vocabrow').length,44,'lesson 25 vocabulary interface');
+w.page('grammar');assert(document.getElementById('l2body').textContent.includes('Ngữ pháp'),'lesson 25 grammar');
+w.page('workbook');assert(document.getElementById('l2body').textContent.includes('Câu 31'),'lesson 25 writing');
+const audioButton25=[...document.querySelectorAll('#l2body button')].find(x=>x.textContent.includes('Phần 1 · Câu 1–6'));
+assert(audioButton25,'lesson 25 workbook audio control');audioButton25.click();
+assert(document.querySelector('#l2body audio').src.includes('/audio/workbook/25-1.mp3'),'lesson 25 workbook audio URL');
+w.page('audio');
+const textButton25=[...document.querySelectorAll('#dictTrackControls button')].find(x=>x.textContent.includes('Phần 1'));
+assert(textButton25,'lesson 25 textbook audio control');textButton25.click();
+assert(document.getElementById('audioPlayer').src.includes('/audio/textbook/25-1.mp3'),'lesson 25 textbook audio URL');
+console.log('ZHIYU smoke test passed: HSK5 Upper 1–18 and Lower 19–25, lesson 21 text pack and prior audio, navigation, reading and writing.');
