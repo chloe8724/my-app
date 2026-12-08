@@ -15,7 +15,7 @@ assert.equal(course.lessonTitles.length,20);
 assert.equal(Object.keys(course.packs).length,1,'only lesson 1 available pending real user materials');
 assert.equal(course.lessonTitles[0],'孩子给我们的启示');
 assert.equal(doc.querySelectorAll('#lessons .lesson').length,20);
-assert(course.packs[1].origin.includes('chưa phải nguyên văn'),'honest content attribution');
+assert(course.packs[1].passageStatus==='transcribed-from-user-textbook','honest content attribution');
 assert.equal(course.packs[1].words.length,40);
 assert.equal(course.packs[1].questions.filter(x=>x.section==='listening').length,5);
 assert.equal(course.packs[1].questions.filter(x=>x.section==='reading').length,5);
@@ -24,20 +24,40 @@ assert.equal(course.packs[1].workbook.listeningKeys,'BDBDDCDBADBDADDBC');
 assert.equal(course.packs[1].workbook.readingKeys,'BACDDCBCAEDDCADCDAB');
 assert.equal(course.packs[1].workbook.listeningKeys.length,17);
 assert.equal(course.packs[1].workbook.readingKeys.length,19);
+assert.equal(course.packs[1].passage.length,7);
+assert.equal(course.packs[1].passage.join('').length,698);
+assert.equal(course.packs[1].workbook.questions.length,17);
+assert.equal(course.packs[1].workbook.readingQuestions.length,19);
+assert.equal(course.packs[1].textbookExercises.rewriting.length,6);
+for(const q of course.packs[1].workbook.questions)assert.equal('ABCD'[q.answer],course.packs[1].workbook.listeningKeys[q.number-1]);
+for(const q of course.packs[1].workbook.readingQuestions)assert.equal('ABCDE'[q.answer],course.packs[1].workbook.readingKeys[q.number-18]);
+
 assert(doc.querySelector('a[href*="tiengtrungquoc.net"]'),'real audio provider link is visible');
 assert.equal(course.packs[1].writing.length,2);
 assert.equal(new Set(course.packs[1].words.map(x=>x.zh)).size,40);
 for(const q of course.packs[1].questions)assert(q.answer>=0&&q.answer<q.options.length);
 function clickTab(key){const btn=doc.querySelector('[data-tab="'+key+'"]');assert(btn);btn.click();assert(btn.classList.contains('active'));return doc.querySelector('#panel')}
-assert(clickTab('passage').textContent.includes('课文导读'));
+assert(clickTab('passage').textContent.includes('课文 · Bài khóa giáo trình'));
 assert.equal(clickTab('vocab').querySelectorAll('.word').length,40);
 assert.equal(clickTab('grammar').querySelectorAll('.card').length,4);
-assert(clickTab('listening').querySelectorAll('.choice').length>=20);
-assert(clickTab('reading').querySelectorAll('.choice').length>=20);
+assert(clickTab('textbook').textContent.includes('练习 1'));
+assert(clickTab('textbook').textContent.includes('练习 3'));
+
+const officialListen=clickTab('listening');assert.equal(officialListen.querySelectorAll('.choice').length,68);
+assert.equal(officialListen.querySelectorAll('button.primary').length,17);
+const firstChoice=officialListen.querySelector('.choice');firstChoice.click();
+assert(firstChoice.classList.contains('selected'),'choice selected state');
+assert(w.localStorage.getItem('zhiyu-hsk6-upper-answers'),'answers persisted');
+
+const officialRead=clickTab('reading');assert.equal(officialRead.querySelectorAll('button.primary').length,19);
+assert(officialRead.textContent.includes('王冕'),'official reading source Wang Mian');
+assert(officialRead.textContent.includes('劳动最光荣'),'official reading passage');
 assert.equal(clickTab('writing').querySelectorAll('textarea').length,2);
+assert(clickTab('extra').textContent.includes('Luyện thêm'));
+
 const flash=clickTab('flash');assert(flash.textContent.includes('启示'));flash.querySelector('button.primary').click();assert(doc.querySelector('#panel').textContent.includes('qǐshì'));
 doc.querySelectorAll('#lessons button')[1].click();assert(doc.querySelector('#panel').textContent.includes('Chưa có giáo trình'));
 assert.equal(doc.querySelector('#lessonTitle').textContent,'父母之爱');
-doc.querySelectorAll('#lessons button')[0].click();assert(doc.querySelector('#panel').textContent.includes('课文导读'));
+doc.querySelectorAll('#lessons button')[0].click();assert(doc.querySelector('#panel').textContent.includes('课文 · Bài khóa giáo trình'));
 assert.equal(errors.length,0,'JS browser errors: '+errors);
-console.log('HSK6 Upper smoke passed: 20 lessons, pilot 1, vocab, passages, grammar, listening, reading, writing, flashcards, navigation.');
+console.log('HSK6 Upper smoke passed: 20 lessons, sourced lesson 1, 40 vocab, 7 original paragraphs, 17 official listening, 19 official reading, 6 textbook rewrites, writing, flashcards, persistence.');
