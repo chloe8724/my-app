@@ -80,7 +80,9 @@ jobs:
             done
           done
       - name: Audit all 36 lesson packs, quiz keys and original MP3 files
-        run: node audit-zhiyu.cjs | tee /tmp/zhiyu-audit.log
+        run: |
+          set -o pipefail
+          node audit-zhiyu.cjs | tee /tmp/zhiyu-audit.log
       - name: Run ZHIYU smoke tests
         run: |
           set -o pipefail
