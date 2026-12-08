@@ -613,10 +613,10 @@ assert.equal(w.ZHIYU_PACKS[34].readingKeys,'ADBBBDCDCADCDB','lesson 34 reading k
 w.page('vocab');assert.equal(document.querySelectorAll('#words .vocabrow').length,43,'lesson 34 vocab UI');
 w.page('grammar');assert(document.getElementById('l2body').textContent.includes('Ngữ pháp'),'lesson 34 grammar UI');
 w.page('workbook');assert(document.getElementById('l2body').textContent.includes('Câu 31'),'lesson 34 writing');
-const wb=[...document.querySelectorAll('#l2body button')].find(b=>b.textContent.includes('Phần 1 · Câu 1–6'));
-assert(wb,'lesson 34 workbook MP3 play button');wb.click();
+const wb34=[...document.querySelectorAll('#l2body button')].find(b=>b.textContent.includes('Phần 1 · Câu 1–6'));
+assert(wb34,'lesson 34 workbook MP3 play button');wb34.click();
 assert(document.querySelector('#l2body audio').src.includes('/audio/workbook/34-1.mp3'),'lesson 34 workbook audio path');
-w.page('audio');const tb=[...document.querySelectorAll('#dictTrackControls button')].find(b=>b.textContent.includes('Phần 1'));
-assert(tb,'lesson 34 textbook MP3 play button');tb.click();
+w.page('audio');const tb34=[...document.querySelectorAll('#dictTrackControls button')].find(b=>b.textContent.includes('Phần 1'));
+assert(tb34,'lesson 34 textbook MP3 play button');tb34.click();
 assert(document.getElementById('audioPlayer').src.includes('/audio/textbook/34-1.mp3'),'lesson 34 textbook MP3 path');
 console.log('ZHIYU smoke test passed: HSK5 Upper 1–18 and Lower 19–34, lesson 21 text pack and prior audio, navigation, reading and writing.');
