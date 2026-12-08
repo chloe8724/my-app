@@ -33,6 +33,7 @@ const baseWords=getArray(index,'WORDS');
 const legacy={1:baseWords};
 for(let n=2;n<=7;n++)legacy[n]=getArray(index,'l'+n+'words');
 const sandbox={window:{}};
+vm.runInNewContext(fs.readFileSync('lesson-pack-01.js','utf8'),sandbox);
 vm.runInNewContext(fs.readFileSync('lesson-packs-08-10.js','utf8'),sandbox);
 for(let n=11;n<=36;n++){
  const f='lesson-pack-'+n+'.js';
@@ -43,7 +44,7 @@ const packs=sandbox.window.ZHIYU_PACKS||{};
 for(let n=1;n<=36;n++){
  const selector=new RegExp('<option value="'+n+'">Bài '+n+' ');
  if(!selector.test(index))fail(n,'Thiếu lựa chọn trong menu');
- const p=n<=7?null:packs[n],ws=n<=7?legacy[n]:p?.words;
+ const p=n===1?packs[1]:(n<=7?null:packs[n]),ws=n===1?p?.words:(n<=7?legacy[n]:p?.words);
  if(!Array.isArray(ws)||!ws.length){fail(n,'Thiếu từ vựng');continue}
  let seen=new Set(),missing=0,duplicate=0;
  for(let w of ws){
@@ -73,7 +74,7 @@ for(let n=1;n<=36;n++){
      if(!Array.isArray(op)||op.length!==4)fail(n,'Lựa chọn nghe câu '+(j+1)+' không đủ 4');
      if(op&&new Set(op).size!==op.length)warn(n,'Lựa chọn nghe câu '+(j+1)+' bị trùng');
    }
-   if(n>=21)warn(n,'Bài khóa hiện là tóm tắt, cần bổ sung bản nguyên văn từ tài liệu');
+   if(n===1||n>=21)warn(n,'Bài khóa hiện là tóm tắt, cần bổ sung bản nguyên văn từ tài liệu');
    if(n>=8&&n<=10)warn(n,'Bài khóa hiện là dẫn đọc tự biên soạn, không phải nguyên văn');
    const original=p.officialReading?.length||0;
    const independent=p.readingPractice?.length||0;
@@ -81,7 +82,7 @@ for(let n=1;n<=36;n++){
    if(!original)warn(n,'Bài đọc SBT nguyên văn chưa được số hóa');
    if(p.words.some(w=>w.extra))warn(n,'Có từ bổ sung theo chủ đề (không khẳng định toàn bộ là từ gốc)');
  }
- rows.push({n,title:p?.title||'Bài '+n,words:ws.length,audio:audio.textbook+audio.workbook,reading:p?.officialReading?.length?'Đọc SBT gốc':p?.readingPractice?.length?'Luyện đọc bổ trợ':'Chưa xác định',passage:n>=21||n>=8&&n<=10?'Tóm tắt':n<=7?'Bản tích hợp riêng':'Bài khóa giáo trình'});
+ rows.push({n,title:p?.title||'Bài '+n,words:ws.length,audio:audio.textbook+audio.workbook,reading:p?.officialReading?.length?'Đọc SBT gốc':p?.readingPractice?.length?'Luyện đọc bổ trợ':'Chưa xác định',passage:n===1||n>=21||n>=8&&n<=10?'Tóm tắt':n<=7?'Bản tích hợp riêng':'Bài khóa giáo trình'});
 }
 console.log('ZHIYU HSK5 AUDIT — '+rows.length+'/36 bài');
 console.log('Bài | Từ | MP3 | Bài khóa | Đọc');
