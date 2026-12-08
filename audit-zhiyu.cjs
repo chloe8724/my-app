@@ -33,8 +33,8 @@ const baseWords=getArray(index,'WORDS');
 const legacy={1:baseWords};
 for(let n=2;n<=7;n++)legacy[n]=getArray(index,'l'+n+'words');
 const sandbox={window:{}};
-vm.runInNewContext(fs.readFileSync('lesson-pack-01.js','utf8'),sandbox);
 vm.runInNewContext(fs.readFileSync('lesson-packs-08-10.js','utf8'),sandbox);
+vm.runInNewContext(fs.readFileSync('lesson-pack-01.js','utf8'),sandbox);
 for(let n=11;n<=36;n++){
  const f='lesson-pack-'+n+'.js';
  if(!fs.existsSync(f)){fail(n,'Thiếu file dữ liệu '+f);continue}
