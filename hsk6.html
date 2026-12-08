@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZHIYU AI · HSK6 Thượng</title>
+<title>ZHIYU AI · HSK6 Thượng | Bài 1 đầy đủ</title>
 <meta name="description" content="Khóa HSK6 Thượng trên ZHIYU AI: 20 bài, từ vựng, bài khóa, ngữ pháp, luyện nghe đọc viết và flashcard.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap');
@@ -80,7 +80,7 @@ if(state.tab==='listening'||state.tab==='reading'){
   if(isListening&&q.number<=5&&p.workbook.transcripts[q.number-1]){var tr=E('details',null,c);E('summary','Xem lời thoại gốc sau khi nghe',tr);E('p',p.workbook.transcripts[q.number-1],tr,'zh')}
   var choices=E('div',null,c);var key=prefix+q.number;var feedback=E('p','',c,'feedback');
   q.options.forEach(function(opt,j){var btn=button('ABCDE'[j]+'. '+opt,function(){answers[key]=j;put(keys.answers,answers);choices.querySelectorAll('.choice').forEach(function(el){el.classList.remove('selected')});btn.classList.add('selected');feedback.textContent='Đã chọn '+('ABCDE'[j])+'. Bấm kiểm tra để đối chiếu.';updateScore()},choices,'choice'+(answers[key]===j?' selected':''))});
-  button('Kiểm tra đáp án',function(){if(answers[key]===undefined){feedback.textContent='Hãy chọn đáp án trước.';return}feedback.textContent=(answers[key]===q.answer?'✓ Chính xác!':'✗ Chưa đúng.')+' Đáp án SBT: '+('ABCDE'[q.answer])+'. '+q.options[q.answer];updateScore()},c,'primary');
+  button('Kiểm tra đáp án',function(){if(answers[key]===undefined){feedback.textContent='Hãy chọn đáp án trước.';return}feedback.textContent=(answers[key]===q.answer?'✓ Chính xác!':'✗ Chưa đúng.')+' Đáp án SBT: '+('ABCDE'[q.answer])+'. '+q.options[q.answer]+' — Giải thích: '+(q.explainVi||'Đối chiếu nội dung đoạn văn và đáp án chính thức.');updateScore()},c,'primary');
  });
  var ref=E('details',null,root,'card');E('summary','Bảng đáp án tổng hợp chính thức · Mở sau khi làm',ref);
  var officialKeys=isListening?p.workbook.listeningKeys:p.workbook.readingKeys;
