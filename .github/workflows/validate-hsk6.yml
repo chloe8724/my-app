@@ -1,0 +1,24 @@
+name: Validate ZHIYU HSK6 Upper
+on:
+  push:
+    paths:
+      - 'hsk6.html'
+      - 'hsk6-data.js'
+      - 'test-hsk6.cjs'
+      - '.github/workflows/validate-hsk6.yml'
+  workflow_dispatch:
+jobs:
+  hsk6-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser simulator
+        run: npm install --no-save --no-audit --no-fund jsdom@24
+      - name: Validate HSK6 data and all interactive study sections
+        run: |
+          node --check hsk6-data.js
+          node --check test-hsk6.cjs
+          node test-hsk6.cjs
