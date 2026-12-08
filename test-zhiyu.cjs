@@ -669,4 +669,30 @@ assert(document.querySelector('#l2body audio').src.includes('/audio/workbook/36-
 w.page('audio');const tb36=[...document.querySelectorAll('#dictTrackControls button')].find(b=>b.textContent.includes('Phần 1'));
 assert(tb36,'lesson 36 textbook audio button');tb36.click();
 assert(document.getElementById('audioPlayer').src.includes('/audio/textbook/36-1.mp3'),'lesson 36 textbook audio path');
+// Regression: every lesson, including previously missing 01 and 04–07,
+// exposes both original textbook and workbook MP3 parts in the dictation screen.
+for(let n=1;n<=36;n++){
+ const num=String(n).padStart(2,'0');
+ for(const kind of ['textbook','workbook'])for(const part of [1,2]){
+   const f='audio/'+kind+'/'+num+'-'+part+'.mp3';
+   assert(fs.existsSync(f),'all lessons need source MP3: '+f);
+   assert(fs.statSync(f).size>50000,'MP3 too small: '+f);
+ }
+ document.querySelectorAll('#lessonList .lesson')[n-1].click();
+ w.page('audio');
+ const buttons=[...document.querySelectorAll('#dictTrackControls button')];
+ assert.equal(buttons.length,4,'four original audio controls for lesson '+n);
+ buttons[3].click();
+ assert(document.getElementById('audioPlayer').src.includes('/audio/workbook/'+num+'-2.mp3'),'workbook part two audio URL for lesson '+n);
+}
+for(let n of [8,9,10]){
+ document.querySelectorAll('#lessonList .lesson')[n-1].click();
+ w.page('reading');
+ const pack=w.ZHIYU_PACKS[n];
+ assert(pack.textbookPassage.length>=2,'lesson '+n+' needs clear, Chinese study guide');
+ assert(document.querySelector('[data-view="lesson2"]').textContent.includes('Tóm tắt tự biên soạn'),'lesson '+n+' must not claim original textbook');
+}
+document.querySelectorAll('#lessonList .lesson')[21].click();
+w.page('audio');
+assert.equal(document.getElementById('dictReference').value,'','do not grade original audio against invented lesson 22 synopsis');
 console.log('ZHIYU smoke test passed: HSK5 Upper 1–18 and Lower 19–36, lesson 21 text pack and prior audio, navigation, reading and writing.');
