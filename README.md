@@ -8,8 +8,8 @@ Website tự học tiếng Trung HSK5 bằng tiếng Việt, triển khai trên 
 
 - Danh mục **36/36 bài** HSK5: Thượng (1–18), Hạ (19–36).
 - Mỗi bài có danh sách từ vựng, bài luyện tập và audio giáo trình + SBT theo hai phần: **144 MP3 gốc**, 4 file/bài. Audio là bản được người học cung cấp, không được phép suy ra mọi phần bài khóa đã được số hóa.
-- **Bài 1–7**: giao diện và nội dung theo module nhúng trong `index.html`; cần tiếp tục đối chiếu nguyên văn từng mục với sách gốc.
-- **Bài 8–10**: từ vựng, bài luyện và phần **dẫn đọc do ZHIYU AI biên soạn**. Chưa có bài khóa nguyên văn trong các file bài này.
+- **Bài 1**: vẫn giữ phần giảng bằng slide, đồng thời đã bổ sung module luyện nghe (14 câu), đọc (14 câu tự biên soạn), ngữ pháp và viết 29–31. Bài khóa còn là bản tóm tắt.\n- **Bài 2–7**: giao diện và nội dung theo module nhúng trong `index.html`; cần tiếp tục đối chiếu nguyên văn từng mục với sách gốc.
+- **Bài 8–10**: đã bổ sung đầy đủ câu hỏi nghe cho Bài 9–10 và ví dụ tiếng Trung–Việt cho các từ còn thiếu ví dụ; vẫn chỉ có **dẫn đọc do ZHIYU AI biên soạn**, không phải bài khóa nguyên văn.
 - **Bài 11–20**: có bài khóa từ giáo trình và những phần đọc SBT đã tích hợp. Cần đối chiếu lại đầy đủ từng câu, dấu câu và từ vựng với bản in trước khi coi là bản số hóa chuẩn tuyệt đối.
 - **Bài 21–36**: hiện chủ yếu là **tóm tắt bài khóa và câu luyện đọc tự biên soạn**, không phải bản chép nguyên văn. Một số bài có dữ liệu từ sách để đối chiếu.
 - Mỗi module có **`listeningKeys` / `readingKeys` theo sách đáp án**, nhưng câu hỏi luyện đọc tự biên soạn dùng **`readingPractice[].answer`** để chấm. **Không được lấy đáp án SBT gốc để chấm các câu hỏi tự biên soạn.**
