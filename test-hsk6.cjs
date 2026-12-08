@@ -15,7 +15,7 @@ assert.equal(course.lessonTitles.length,20);
 assert.equal(Object.keys(course.packs).length,1,'only lesson 1 available pending real user materials');
 assert.equal(course.lessonTitles[0],'孩子给我们的启示');
 assert.equal(doc.querySelectorAll('#lessons .lesson').length,20);
-assert(course.packs[1].origin.includes('KHÔNG phải nguyên văn'),'honest content attribution');
+assert(course.packs[1].origin.includes('chưa phải nguyên văn'),'honest content attribution');
 assert.equal(course.packs[1].words.length,40);
 assert.equal(course.packs[1].questions.filter(x=>x.section==='listening').length,5);
 assert.equal(course.packs[1].questions.filter(x=>x.section==='reading').length,5);
