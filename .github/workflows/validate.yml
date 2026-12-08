@@ -4,6 +4,7 @@ on:
     paths:
       - 'index.html'
       - 'lesson-packs-08-10.js'
+      - 'lesson-pack-01.js'
       - 'lesson-ui-08-10.js'
       - 'test-zhiyu.cjs'
       - 'audit-zhiyu.cjs'
