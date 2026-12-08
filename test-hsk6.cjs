@@ -16,16 +16,21 @@ assert.equal(Object.keys(course.packs).length,1,'only lesson 1 available pending
 assert.equal(course.lessonTitles[0],'孩子给我们的启示');
 assert.equal(doc.querySelectorAll('#lessons .lesson').length,20);
 assert(course.packs[1].origin.includes('KHÔNG phải nguyên văn'),'honest content attribution');
-assert.equal(course.packs[1].words.length,25);
+assert.equal(course.packs[1].words.length,40);
 assert.equal(course.packs[1].questions.filter(x=>x.section==='listening').length,5);
 assert.equal(course.packs[1].questions.filter(x=>x.section==='reading').length,5);
 assert.equal(course.packs[1].grammar.length,4);
+assert.equal(course.packs[1].workbook.listeningKeys,'BDBDDCDBADBDADDBC');
+assert.equal(course.packs[1].workbook.readingKeys,'BACDDCBCAEDDCADCDAB');
+assert.equal(course.packs[1].workbook.listeningKeys.length,17);
+assert.equal(course.packs[1].workbook.readingKeys.length,19);
+assert(doc.querySelector('a[href*="tiengtrungquoc.net"]'),'real audio provider link is visible');
 assert.equal(course.packs[1].writing.length,2);
-assert.equal(new Set(course.packs[1].words.map(x=>x.zh)).size,25);
+assert.equal(new Set(course.packs[1].words.map(x=>x.zh)).size,40);
 for(const q of course.packs[1].questions)assert(q.answer>=0&&q.answer<q.options.length);
 function clickTab(key){const btn=doc.querySelector('[data-tab="'+key+'"]');assert(btn);btn.click();assert(btn.classList.contains('active'));return doc.querySelector('#panel')}
 assert(clickTab('passage').textContent.includes('课文导读'));
-assert.equal(clickTab('vocab').querySelectorAll('.word').length,25);
+assert.equal(clickTab('vocab').querySelectorAll('.word').length,40);
 assert.equal(clickTab('grammar').querySelectorAll('.card').length,4);
 assert(clickTab('listening').querySelectorAll('.choice').length>=20);
 assert(clickTab('reading').querySelectorAll('.choice').length>=20);
