@@ -83,8 +83,8 @@ if(state.tab==='listening'||state.tab==='reading'){
   button('Kiểm tra đáp án',function(){if(answers[key]===undefined){feedback.textContent='Hãy chọn đáp án trước.';return}feedback.textContent=(answers[key]===q.answer?'✓ Chính xác!':'✗ Chưa đúng.')+' Đáp án SBT: '+('ABCDE'[q.answer])+'. '+q.options[q.answer];updateScore()},c,'primary');
  });
  var ref=E('details',null,root,'card');E('summary','Bảng đáp án tổng hợp chính thức · Mở sau khi làm',ref);
- var keys=isListening?p.workbook.listeningKeys:p.workbook.readingKeys;
- E('p',keys.split('').map((x,i)=>(isListening?i+1:i+18)+x).join(' · '),ref,'zh');
+ var officialKeys=isListening?p.workbook.listeningKeys:p.workbook.readingKeys;
+ E('p',officialKeys.split('').map((x,i)=>(isListening?i+1:i+18)+x).join(' · '),ref,'zh');
  E('p',p.workbook.answerReference,ref,'muted');
 }
 if(state.tab==='extra'){
