@@ -44,7 +44,7 @@ function render(tab,append,api){
     [["🀄 Từ vựng","vocab"],["📝 Ngữ pháp","grammar"],["📖 Đọc hiểu","reading"],["🎧 Nghe – viết","audio"],["✍️ Luyện tập","practice"],["📚 Sách bài tập","workbook"],["🃏 Ôn tập & kiểm tra","review"]].forEach(function(x){
       button(x[0],function(){api.page(x[1])},grid);
     });
-    add("p","Dữ liệu bài "+n+" được lưu độc lập trên trình duyệt. Bài khóa phía dưới là tóm tắt, không phải nguyên văn giáo trình.");
+    add("p","Dữ liệu bài "+n+" lưu riêng trên trình duyệt. "+((n<=10||n>=21)?"Bài khóa hiện là phần dẫn đọc/tóm tắt tự biên soạn, không phải nguyên văn giáo trình.":"Bài khóa đã được nhập từ giáo trình; nên đối chiếu bản in khi học."));
   }
   function grammar(){
     add("h3","语法 · Ngữ pháp Bài "+n);
