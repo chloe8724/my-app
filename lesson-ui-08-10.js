@@ -74,8 +74,8 @@ function render(tab,append,api){
   }
   function readingIntro(){
     if(Array.isArray(pack.textbookPassage)&&pack.textbookPassage.length){
-      add("h3",(n>=21?"课文导读 · Tóm tắt và hướng dẫn đọc · Bài ":"课文 · Bài khóa nguyên văn · Bài ")+n);
-      add("p","Bấm “Hiện dịch” ở từng đoạn khi cần. Chỉ nghe phát âm từ vựng; phần bài khóa dành cho người học tự đọc.");
+      add("h3",((n>=21||n<=10)?"课文导读 · Tóm tắt tự biên soạn (chưa phải nguyên văn) · Bài ":"课文 · Bài khóa từ giáo trình · Bài ")+n);
+      add("p",(n>=21||n<=10?"Lưu ý: đây là đoạn đọc bổ trợ, không phải bài khóa gốc. ":"")+"Bấm “Hiện dịch” ở từng đoạn khi cần.");
       pack.textbookPassage.forEach(function(par,i){
         var block=contentCard("Đoạn "+(i+1));
         var zh=add("p",par,block);
