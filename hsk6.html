@@ -20,10 +20,10 @@ main{padding:32px clamp(18px,5vw,60px);max-width:1250px;width:100%;margin:0 auto
 <div class="notice" id="originNote">Đang nạp tài liệu…</div>
 <div class="card" id="hsk6AudioBox" style="border-left:4px solid #426e57">
 <strong>🎧 Nghe MP3 HSK6 Thượng ngay tại bài học</strong>
-<p class="muted">Chọn 2 file ZIP audio bạn đã tải lên (giáo trình và sách bài tập) một lần cho phiên học. Sau đó bấm phát ở ngay trang này; không cần chuyển website.</p>
+<p class="muted">Bấm ▶ để phát MP3 ngay trong bài học. Trong lúc các file audio đang được đưa lên website, bạn vẫn có thể chọn ZIP để nghe tại trang này.</p>
 <div class="controls" style="align-items:center"><label class="secondary" style="cursor:pointer">📁 Chọn ZIP giáo trình <input id="hsk6BookZip" type="file" accept=".zip" style="display:none"></label>
 <label class="secondary" style="cursor:pointer">📁 Chọn ZIP sách bài tập <input id="hsk6WorkZip" type="file" accept=".zip" style="display:none"></label></div>
-<p class="status" id="hsk6AudioStatus" aria-live="polite">Chưa chọn file audio. MP3 có thể phát trực tiếp sau khi chọn ZIP.</p>
+<p class="status" id="hsk6AudioStatus" aria-live="polite">Nhấn ▶ Phát MP3. Nếu audio chưa có trên máy chủ, hãy chọn ZIP tương ứng để nghe tại đây.</p>
 <div id="hsk6AudioTracks"></div>
 </div>
 <div class="card"><div class="eyebrow" id="lessonNum">BÀI 01</div><h2 id="lessonTitle">孩子给我们的启示</h2><p class="muted" id="lessonDetail"></p></div>
@@ -134,14 +134,22 @@ render();
   try{return await work}finally{pending.delete(id)}
  }
  async function loadPlayer(kind,key,player,button){
-  if(!archives[kind]){msg("Hãy chọn file ZIP "+(kind==="textbook"?"giáo trình":"sách bài tập")+" trước.");return;}
   button.disabled=true;button.textContent="Đang nạp…";
   try{
-   if(!player.src)player.src=await source(kind,key);
+   if(!player.src){
+     if(archives[kind])player.src=await source(kind,key);
+     else{
+       const url="./audio/hsk6/"+kind+"/"+key+".mp3";
+       const response=await fetch(url,{method:"HEAD"});
+       if(!response.ok||!(response.headers.get("content-type")||"").match(/audio|octet-stream/i))
+         throw new Error("MP3 chưa có trên máy chủ. Chọn ZIP "+(kind==="textbook"?"giáo trình":"sách bài tập")+" phía trên để nghe trong trang.");
+       player.src=url;
+     }
+   }
    player.hidden=false;
    await player.play();
    button.textContent="▶ Phát lại";
-   msg("Đang nghe "+key+" ngay trên ZHIYU AI.");
+   msg("✓ Đang nghe "+key+" ngay trên ZHIYU AI.");
   }catch(e){msg("Chưa phát được: "+e.message);button.textContent="▶ Thử lại"}
   finally{button.disabled=false}
  }
