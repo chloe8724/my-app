@@ -20,9 +20,9 @@ main{padding:32px clamp(18px,5vw,60px);max-width:1250px;width:100%;margin:0 auto
 <div class="notice" id="originNote">Đang nạp tài liệu…</div>
 <div class="card" id="hsk6AudioBox" style="border-left:4px solid #426e57">
 <strong>🎧 Nghe MP3 HSK6 Thượng ngay tại bài học</strong>
-<p class="muted">Bấm ▶ để phát MP3 ngay trong bài học. Trong lúc các file audio đang được đưa lên website, bạn vẫn có thể chọn ZIP để nghe tại trang này.</p>
-<div class="controls" style="align-items:center"><label class="secondary" style="cursor:pointer">📁 Chọn ZIP giáo trình <input id="hsk6BookZip" type="file" accept=".zip" style="display:none"></label>
-<label class="secondary" style="cursor:pointer">📁 Chọn ZIP sách bài tập <input id="hsk6WorkZip" type="file" accept=".zip" style="display:none"></label></div>
+<p class="muted">Bấm ▶ để nghe trực tiếp như HSK5. Khi MP3 chưa được đưa lên website, chọn hai bộ ZIP một lần; trang sẽ cố gắng ghi nhớ trên thiết bị này cho những lần học sau.</p>
+<div class="controls" style="align-items:center"><label class="secondary" style="cursor:pointer">📁 Tải audio giáo trình lần đầu <input id="hsk6BookZip" type="file" accept=".zip" style="display:none"></label>
+<label class="secondary" style="cursor:pointer">📁 Tải audio bài tập lần đầu <input id="hsk6WorkZip" type="file" accept=".zip" style="display:none"></label></div>
 <p class="status" id="hsk6AudioStatus" aria-live="polite">Nhấn ▶ Phát MP3. Nếu audio chưa có trên máy chủ, hãy chọn ZIP tương ứng để nghe tại đây.</p>
 <div id="hsk6AudioTracks"></div>
 </div>
@@ -109,6 +109,12 @@ render();
 (function(){
  "use strict";
  const archives={textbook:null,workbook:null};
+ const DB_NAME="zhiyu-hsk6-audio", STORE="archives";
+ function dbOpen(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(new Error("Không hỗ trợ lưu audio"));const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+ async function dbSet(kind,blob){const db=await dbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(blob,kind);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+ async function dbGet(kind){const db=await dbOpen();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readonly");const req=tx.objectStore(STORE).get(kind);req.onsuccess=()=>{db.close();resolve(req.result)};req.onerror=()=>{db.close();reject(req.error)}})}
+ async function restore(){if(typeof JSZip==="undefined")return;let count=0;for(const kind of ["textbook","workbook"]){try{const blob=await dbGet(kind);if(blob){archives[kind]=await JSZip.loadAsync(blob);count++}}catch(e){}}if(count)msg("✓ Đã khôi phục "+count+"/2 bộ audio từng lưu trên thiết bị. Bấm ▶ để nghe ngay.");}
+
  const sources={textbook:null,workbook:null};
  const pending=new Map();
  const status=document.getElementById("hsk6AudioStatus");
@@ -181,14 +187,15 @@ render();
    const count=Object.values(zip.files).filter(f=>!f.dir&&/\.mp3$/i.test(f.name)).length;
    if(count<40)throw new Error("ZIP này chỉ có "+count+" MP3; hãy kiểm tra lại file");
    archives[kind]=zip;
+   let saved=false;try{await dbSet(kind,file);saved=true}catch(e){console.warn("Không lưu được audio offline",e)}
    Object.keys(sources).filter(k=>k.startsWith(kind+"/")).forEach(k=>{URL.revokeObjectURL(sources[k]);delete sources[k]});
-   renderAudio();msg("✓ Đã nạp "+count+" MP3 "+(kind==="textbook"?"giáo trình":"sách bài tập")+". Bấm ▶ Phát MP3 ở bên dưới.");
+   renderAudio();msg("✓ Đã nạp "+count+" MP3 "+(kind==="textbook"?"giáo trình":"sách bài tập")+(saved?". Đã ghi nhớ trên thiết bị này.":". Trình duyệt không đủ dung lượng lưu lâu dài.")+" Bấm ▶ để nghe.");
   }catch(err){msg("Lỗi đọc ZIP: "+err.message);}
  }
  document.getElementById("hsk6BookZip").addEventListener("change",e=>handleInput(e.target,"textbook"));
  document.getElementById("hsk6WorkZip").addEventListener("change",e=>handleInput(e.target,"workbook"));
  new MutationObserver(renderAudio).observe(lessonNode,{childList:true,characterData:true,subtree:true});
- renderAudio();
+ renderAudio();restore();
 })();
 </script>
 </body></html>
