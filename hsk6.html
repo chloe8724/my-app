@@ -71,9 +71,9 @@ if(state.tab==='textbook'){
 if(state.tab==='listening'||state.tab==='reading'){
  var isListening=state.tab==='listening';
  E('h3',isListening?'听力 · 17 câu nghe SBT gốc':'阅读 · 19 câu đọc SBT gốc',root);
- E('p',isListening?'Nghe file HSK6BTA-01-1, 01-2 và 01-3 trên trang MP3 đã cung cấp, sau đó trả lời câu hỏi trong PDF trang 8–10.':'Đọc hiểu theo sách bài tập HSK6 Thượng trang 11–15, gồm câu sai ngữ pháp, điền từ và đọc hiểu.',root,'muted');
+ E('p',isListening?'Nghe MP3 gốc trực tiếp ở trình phát phía trên, sau đó trả lời câu hỏi trong PDF trang 8–10.':'Đọc hiểu theo sách bài tập HSK6 Thượng trang 11–15, gồm câu sai ngữ pháp, điền từ và đọc hiểu.',root,'muted');
  var audio=E('div',null,root,'controls');
- if(isListening){for(let part=1;part<=3;part++){let a=E('a','▶ MP3 sách bài tập 01-'+part+' · Câu '+(part===1?'1–5':part===2?'6–10':'11–17'),audio,'secondary');a.href=p.workbook.originalAudioWebsite;a.target='_blank';a.rel='noopener noreferrer';a.style.textDecoration='none'}}
+ if(isListening){E('p','🎧 Trình phát MP3 sách bài tập nằm trong khung nghe phía trên. Chọn ZIP sách bài tập rồi nhấn phát phần 01-1, 01-2 hoặc 01-3 ngay tại đây.',audio,'muted')}
  var all=isListening?p.workbook.questions:p.workbook.readingQuestions;
  var prefix=state.lesson+':official-'+state.tab+':';
  var score=E('p','',root,'count');
@@ -149,7 +149,7 @@ render();
   const wrap=document.createElement("div");wrap.style.cssText="border-top:1px solid #e4eae5;padding:12px 0";
   const t=document.createElement("strong");t.style.fontSize="14px";t.textContent=label;
   const b=document.createElement("button");b.className="secondary";b.textContent="▶ Phát MP3";b.style.margin="8px 0";
-  const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.hidden=true;audio.style.cssText="width:100%;display:block;max-width:650px";audio.playbackRate=1;
+  const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.hidden=true;audio.style.cssText="width:100%;max-width:650px";audio.playbackRate=1;
   audio.addEventListener("play",()=>{document.querySelectorAll("#hsk6AudioTracks audio").forEach(a=>{if(a!==audio)a.pause()})});
   b.onclick=()=>loadPlayer(kind,key,audio,b);
   wrap.append(t,document.createElement("br"),b,audio);parent.append(wrap);
