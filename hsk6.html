@@ -9,7 +9,7 @@
 .shell{min-height:100vh;display:grid;grid-template-columns:264px minmax(0,1fr)}aside{padding:24px 16px;background:#ebf1ed;border-right:1px solid #d6e2d7}.brand{font-weight:800;font-size:23px;color:#325b49}.sub{color:#657a70;font-size:12px}.section{margin-top:22px;color:#738278;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}#lessons{display:grid;gap:5px;margin-top:11px;max-height:65vh;overflow:auto}.lesson{border:0;text-align:left;padding:10px 12px;border-radius:12px;background:transparent;color:#354a3e}.lesson.current{background:#d4e5da;font-weight:800}.lesson:disabled{opacity:.75}.tiny{font-size:11px;display:block;color:#738478;margin-top:3px}.return{display:block;margin:16px 0;padding:10px 13px;background:white;border-radius:10px;text-decoration:none;font-weight:700}
 main{padding:32px clamp(18px,5vw,60px);max-width:1250px;width:100%;margin:0 auto}.eyebrow{font-size:12px;color:#567562;letter-spacing:.1em;font-weight:800}h1{font-size:clamp(27px,4vw,43px);margin:10px 0 8px}h2{font-size:22px}h3{font-size:17px}p{line-height:1.8}.muted{color:#647469}.hero{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}.card{background:#fff;border:1px solid #dfe8e0;border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 3px 14px #1c392308}.notice{border-left:4px solid #b58b4a;background:#fff9ed;padding:13px 17px;border-radius:12px;line-height:1.7;font-size:13px}.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}.tab{border:1px solid #cfddcf;background:white;color:#365444;padding:10px 14px;border-radius:12px}.tab.active,.primary{background:#355d4b;color:white;border-color:#355d4b}.primary,.secondary{border:1px solid #355d4b;padding:10px 15px;border-radius:12px}.secondary{background:white;color:#355d4b}.panel{display:none}.panel.active{display:block}.zh{font-size:20px;line-height:2.05}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.word{padding:16px;background:#fff;border:1px solid #dfe8e0;border-radius:15px}.word strong{font-size:21px}.pinyin{font-size:13px;color:#8a6d40}.vi{color:#4c6153;font-size:14px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.count{background:#e3efe7;border-radius:40px;padding:7px 13px;font-size:12px;font-weight:700}.choice{display:block;text-align:left;width:100%;margin:8px 0;padding:12px;background:#fff;border:1px solid #dae1d8;border-radius:11px;color:#243f30}.choice.selected{border-color:#3c7456;background:#e5f1e9}.feedback{font-weight:700}.flash{text-align:center;min-height:260px;display:grid;place-content:center;gap:10px;background:linear-gradient(145deg,#e0ecdf,#fbf6e8)}.flash .big{font-size:46px;font-weight:700}.flash .meaning{min-height:45px}.status{font-size:12px;color:#607567}.statrow{display:flex;gap:10px;flex-wrap:wrap}textarea{width:100%;min-height:175px;border:1px solid #c8d7cc;border-radius:13px;padding:14px;line-height:1.8;font-size:18px}details{margin-top:8px}summary{cursor:pointer;font-weight:700}footer{padding:22px 0;color:#647469;font-size:12px}@media(max-width:810px){.shell{display:block}aside{border-right:none;border-bottom:1px solid #d6e2d7;padding:16px}#lessons{display:flex;overflow-x:auto;max-height:none}.lesson{min-width:172px}main{padding:18px 15px}.card{padding:15px}}
 </style>
-</head>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script></head>
 <body><div class="shell"><aside>
 <div class="brand">知语 ZHIYU AI</div><div class="sub">HSK6 · 标准教程 · 上册</div>
 <a class="return" href="./index.html">← Trở về HSK5</a>
@@ -18,11 +18,18 @@ main{padding:32px clamp(18px,5vw,60px);max-width:1250px;width:100%;margin:0 auto
 </aside><main><div class="eyebrow">ZHIYU AI / LEVEL 6 / UPPER</div>
 <div class="hero"><div><h1>HSK6 Thượng · 上册</h1><p class="muted">Luyện tiếng Trung nâng cao theo chủ đề · Giữ tiến độ riêng, không ảnh hưởng HSK5.</p></div><div class="statrow"><span class="count" id="courseStat">1/20 bài mẫu</span><span class="count" id="wordStat">0 từ đã thuộc</span></div></div>
 <div class="notice" id="originNote">Đang nạp tài liệu…</div>
-<div class="card" style="border-left:4px solid #426e57"><strong>🎧 Audio HSK6 Thượng từ trang bạn cung cấp</strong><p class="muted">Trang nguồn có danh sách HSK6BHA-01-1/01-2 (giáo trình) và HSK6BTA-01-1/01-2/01-3 (sách bài tập), tương tự các bài tiếp theo. Mở trang nguồn để nghe đúng bài; chưa tự động nhúng vì chưa xác minh được URL MP3 trực tiếp và quyền nhúng.</p><a href="https://tiengtrungquoc.net/nghe-mp3-truc-tuyen-giao-trinh-chuan-hsk-6/" target="_blank" rel="noopener noreferrer">Mở trang nghe MP3 HSK6 gốc ↗</a></div>
+<div class="card" id="hsk6AudioBox" style="border-left:4px solid #426e57">
+<strong>🎧 Nghe MP3 HSK6 Thượng ngay tại bài học</strong>
+<p class="muted">Chọn 2 file ZIP audio bạn đã tải lên (giáo trình và sách bài tập) một lần cho phiên học. Sau đó bấm phát ở ngay trang này; không cần chuyển website.</p>
+<div class="controls" style="align-items:center"><label class="secondary" style="cursor:pointer">📁 Chọn ZIP giáo trình <input id="hsk6BookZip" type="file" accept=".zip" style="display:none"></label>
+<label class="secondary" style="cursor:pointer">📁 Chọn ZIP sách bài tập <input id="hsk6WorkZip" type="file" accept=".zip" style="display:none"></label></div>
+<p class="status" id="hsk6AudioStatus" aria-live="polite">Chưa chọn file audio. MP3 có thể phát trực tiếp sau khi chọn ZIP.</p>
+<div id="hsk6AudioTracks"></div>
+</div>
 <div class="card"><div class="eyebrow" id="lessonNum">BÀI 01</div><h2 id="lessonTitle">孩子给我们的启示</h2><p class="muted" id="lessonDetail"></p></div>
 <div class="tabs" role="tablist" aria-label="Các phần bài học">
 <button class="tab active" data-tab="passage">📖 Bài khóa gốc</button><button class="tab" data-tab="vocab">🀄 40 từ vựng</button><button class="tab" data-tab="grammar">📝 Chú thích</button><button class="tab" data-tab="textbook">📋 Bài tập GT</button><button class="tab" data-tab="listening">🎧 Nghe SBT · 17 câu</button><button class="tab" data-tab="reading">📚 Đọc SBT · 19 câu</button><button class="tab" data-tab="writing">✍️ Viết</button><button class="tab" data-tab="flash">🃏 Flashcard</button><button class="tab" data-tab="extra">🌱 Luyện thêm</button></div>
-<section id="panel" aria-live="polite"></section><footer>HSK6 Thượng · Bài 1 dựa trên tài liệu của người học · Nội dung bổ trợ có nhãn riêng · Audio gốc mở qua trang nguồn.</footer>
+<section id="panel" aria-live="polite"></section><footer>HSK6 Thượng · Bài 1 dựa trên tài liệu của người học · Nội dung bổ trợ có nhãn riêng · Audio gốc phát ngay trong trang sau khi chọn ZIP.</footer>
 </main></div>
 <script src="./hsk6-data.js?v=20261208-complete"></script><script>
 (function(){
@@ -97,4 +104,83 @@ if(state.tab==='flash'){E('h3','Flashcard · Ôn từ vựng',root);var w=p.word
 }
 render();
 })();
-</script></body></html>
+</script>
+<script>
+(function(){
+ "use strict";
+ const archives={textbook:null,workbook:null};
+ const sources={textbook:null,workbook:null};
+ const pending=new Map();
+ const status=document.getElementById("hsk6AudioStatus");
+ const tracks=document.getElementById("hsk6AudioTracks");
+ const lessonNode=document.getElementById("lessonNum");
+ let lastLesson=0;
+ function lesson(){const m=(lessonNode.textContent||"").match(/BÀI\s*(\d+)/i);return m?Number(m[1]):1;}
+ function slug(n){return String(n).padStart(2,"0");}
+ function filenameMatches(name,key){const base=name.split("/").pop();const match=base.match(/(?:^|\s)(\d{2}-[1-3])\s*-/);return match&&match[1]===key;}
+ function locate(kind,key){const zip=archives[kind];if(!zip)return null;return Object.values(zip.files).find(file=>!file.dir&&filenameMatches(file.name,key))||null;}
+ function msg(message){status.textContent=message;}
+ async function source(kind,key){
+  const id=kind+"/"+key;
+  if(sources[id])return sources[id];
+  if(pending.has(id))return pending.get(id);
+  const work=(async()=>{
+    const entry=locate(kind,key);
+    if(!entry)throw new Error("Không tìm thấy file "+key+" trong ZIP "+(kind==="textbook"?"giáo trình":"bài tập"));
+    const blob=await entry.async("blob");
+    return sources[id]=URL.createObjectURL(new Blob([blob],{type:"audio/mpeg"}));
+  })();
+  pending.set(id,work);
+  try{return await work}finally{pending.delete(id)}
+ }
+ async function loadPlayer(kind,key,player,button){
+  if(!archives[kind]){msg("Hãy chọn file ZIP "+(kind==="textbook"?"giáo trình":"sách bài tập")+" trước.");return;}
+  button.disabled=true;button.textContent="Đang nạp…";
+  try{
+   if(!player.src)player.src=await source(kind,key);
+   player.hidden=false;
+   await player.play();
+   button.textContent="▶ Phát lại";
+   msg("Đang nghe "+key+" ngay trên ZHIYU AI.");
+  }catch(e){msg("Chưa phát được: "+e.message);button.textContent="▶ Thử lại"}
+  finally{button.disabled=false}
+ }
+ function track(parent,kind,key,label){
+  const wrap=document.createElement("div");wrap.style.cssText="border-top:1px solid #e4eae5;padding:12px 0";
+  const t=document.createElement("strong");t.style.fontSize="14px";t.textContent=label;
+  const b=document.createElement("button");b.className="secondary";b.textContent="▶ Phát MP3";b.style.margin="8px 0";
+  const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.hidden=true;audio.style.cssText="width:100%;display:block;max-width:650px";audio.playbackRate=1;
+  audio.addEventListener("play",()=>{document.querySelectorAll("#hsk6AudioTracks audio").forEach(a=>{if(a!==audio)a.pause()})});
+  b.onclick=()=>loadPlayer(kind,key,audio,b);
+  wrap.append(t,document.createElement("br"),b,audio);parent.append(wrap);
+ }
+ function renderAudio(){
+  const num=lesson();if(num===lastLesson&&tracks.childElementCount)return;
+  lastLesson=num;tracks.replaceChildren();
+  const l=slug(num);
+  const hd=document.createElement("h3");hd.textContent="Bài "+num+" · Giáo trình";tracks.append(hd);
+  track(tracks,"textbook",l+"-1","Giáo trình · "+l+"-1");
+  track(tracks,"textbook",l+"-2","Giáo trình · "+l+"-2");
+  const hd2=document.createElement("h3");hd2.textContent="Bài "+num+" · Luyện nghe sách bài tập";tracks.append(hd2);
+  for(let part=1;part<=3;part++)track(tracks,"workbook",l+"-"+part,"Sách bài tập · "+l+"-"+part);
+ }
+ async function handleInput(input,kind){
+  const file=input.files&&input.files[0];if(!file)return;
+  if(typeof JSZip==="undefined"){msg("Không tải được thư viện giải nén ZIP. Kiểm tra kết nối mạng rồi tải lại trang.");return}
+  msg("Đang đọc "+file.name+" …");
+  try{
+   const zip=await JSZip.loadAsync(file);
+   const count=Object.values(zip.files).filter(f=>!f.dir&&/\.mp3$/i.test(f.name)).length;
+   if(count<40)throw new Error("ZIP này chỉ có "+count+" MP3; hãy kiểm tra lại file");
+   archives[kind]=zip;
+   Object.keys(sources).filter(k=>k.startsWith(kind+"/")).forEach(k=>{URL.revokeObjectURL(sources[k]);delete sources[k]});
+   renderAudio();msg("✓ Đã nạp "+count+" MP3 "+(kind==="textbook"?"giáo trình":"sách bài tập")+". Bấm ▶ Phát MP3 ở bên dưới.");
+  }catch(err){msg("Lỗi đọc ZIP: "+err.message);}
+ }
+ document.getElementById("hsk6BookZip").addEventListener("change",e=>handleInput(e.target,"textbook"));
+ document.getElementById("hsk6WorkZip").addEventListener("change",e=>handleInput(e.target,"workbook"));
+ new MutationObserver(renderAudio).observe(lessonNode,{childList:true,characterData:true,subtree:true});
+ renderAudio();
+})();
+</script>
+</body></html>
